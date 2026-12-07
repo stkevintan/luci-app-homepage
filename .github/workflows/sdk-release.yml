@@ -45,17 +45,16 @@ jobs:
           mkdir -p "$OUT_DIR"
           chmod 0777 "$OUT_DIR"
 
-          MAKE_VERSION_ARGS=""
+          RELEASE_VERSION=""
           if [ "$REF_TYPE" = "tag" ] && [[ "$REF_NAME" == v* ]]; then
-            VER="${REF_NAME#v}"
-            MAKE_VERSION_ARGS="PKG_VERSION=${VER} PKG_RELEASE=1 PKG_PO_VERSION=${VER}-r1"
+            RELEASE_VERSION="${REF_NAME#v}"
           fi
 
           docker run --rm \
             -v "${GITHUB_WORKSPACE}:/src:ro" \
             -v "${OUT_DIR}:/out" \
             -e "PKG_FORMAT=${PKG_FORMAT}" \
-            -e "MAKE_VERSION_ARGS=${MAKE_VERSION_ARGS}" \
+            -e "RELEASE_VERSION=${RELEASE_VERSION}" \
             "${SDK_IMAGE}" \
             bash /src/scripts/sdk-build.sh
 

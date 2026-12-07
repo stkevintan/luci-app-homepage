@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PKG_FORMAT="${PKG_FORMAT:?PKG_FORMAT must be ipk or apk}"
-MAKE_VERSION_ARGS="${MAKE_VERSION_ARGS:-}"
+RELEASE_VERSION="${RELEASE_VERSION:-}"
 
 cd /builder
 if [ ! -x ./scripts/feeds ]; then
@@ -16,6 +16,25 @@ fi
 
 mkdir -p /builder/package/luci-app-homepage
 tar -C /src -cf - . | tar -C /builder/package/luci-app-homepage --no-same-owner -xf -
+
+# Inject release version only into luci-app-homepage's own Makefile (never via top-level
+# make PKG_VERSION=..., which overrides PKG_VERSION in dependency packages like lua/libnl-tiny).
+if [ -n "${RELEASE_VERSION}" ]; then
+	if [[ ! "${RELEASE_VERSION}" =~ ^[0-9A-Za-z._+-]+$ ]]; then
+		echo "ERROR: invalid RELEASE_VERSION: ${RELEASE_VERSION}" >&2
+		exit 1
+	fi
+	awk -v ver="${RELEASE_VERSION}" '
+		/^include / && !done {
+			print "PKG_VERSION:=" ver
+			print "PKG_RELEASE:=1"
+			print "PKG_PO_VERSION:=" ver "-r1"
+			done = 1
+		}
+		{ print }
+	' /builder/package/luci-app-homepage/Makefile > /builder/package/luci-app-homepage/Makefile.tmp
+	mv /builder/package/luci-app-homepage/Makefile.tmp /builder/package/luci-app-homepage/Makefile
+fi
 
 # Use GitHub mirrors for OpenWrt feeds to avoid slow/rate-limited git.openwrt.org clones in CI
 if [ -f feeds.conf.default ]; then
@@ -43,10 +62,21 @@ EOF
 
 make defconfig
 
-# shellcheck disable=SC2086
-make package/luci-app-homepage/compile -j"$(nproc)" V=s ${MAKE_VERSION_ARGS}
+make package/luci-app-homepage/compile -j"$(nproc)" V=s
 
 APK_BIN="$(pwd)/staging_dir/host/bin/apk"
 bash /builder/package/luci-app-homepage/scripts/verify-packages.sh "${PKG_FORMAT}" bin/packages "${APK_BIN}"
 
 find bin/packages -type f \( -name "luci-app-homepage*.${PKG_FORMAT}" -o -name "luci-i18n-homepage-zh-cn*.${PKG_FORMAT}" \) -exec cp -v {} /out/ \;
+
+if [ -n "${RELEASE_VERSION}" ]; then
+	for pkg in /out/*.${PKG_FORMAT}; do
+		case "$(basename "$pkg")" in
+			*"${RELEASE_VERSION}"*) ;;
+			*)
+				echo "ERROR: expected release version '${RELEASE_VERSION}' in package name: $(basename "$pkg")" >&2
+				exit 1
+				;;
+		esac
+	done
+fi
