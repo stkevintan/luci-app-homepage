@@ -17,15 +17,20 @@ fi
 mkdir -p /builder/package/luci-app-homepage
 tar -C /src -cf - . | tar -C /builder/package/luci-app-homepage --no-same-owner -xf -
 
-./scripts/feeds update base packages luci
+./scripts/feeds update base luci
 ./scripts/feeds install -p luci luci-base
-./scripts/feeds install -p packages csstidy
 
 cat > .config <<'EOF'
-CONFIG_ALL=n
-CONFIG_ALL_KMODS=n
-CONFIG_ALL_NONSHARED=n
+# CONFIG_ALL is not set
+# CONFIG_ALL_KMODS is not set
+# CONFIG_ALL_NONSHARED is not set
 CONFIG_PACKAGE_luci-base=m
+CONFIG_LUCI_JSMIN=y
+# Disable unused host minifiers (no .css/.lua/.ut under htdocs/luasrc/ucode)
+# to avoid compiling python3/scons/csstidy/cmake/ucode host toolchains in CI.
+# CONFIG_LUCI_CSSTIDY is not set
+# CONFIG_LUCI_SRCDIET is not set
+# CONFIG_LUCI_UTMIN is not set
 CONFIG_LUCI_LANG_zh_Hans=y
 CONFIG_PACKAGE_luci-app-homepage=m
 CONFIG_PACKAGE_luci-i18n-homepage-zh-cn=m
