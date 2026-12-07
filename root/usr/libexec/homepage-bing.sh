@@ -5,9 +5,9 @@ BING_DIR="/tmp/homepage/bing"
 mkdir -p "$BING_DIR"
 chmod 755 /tmp/homepage "$BING_DIR"
 
-MKT="${1:-$(uci -q get homepage.main.bing_mkt || echo zh-CN)}"
+MKT="${1:-$(uci -q get homepage.main.bing_mkt || echo en-US)}"
 RES="${2:-$(uci -q get homepage.main.bing_resolution || echo 1920x1080)}"
-[ -n "$MKT" ] || MKT="zh-CN"
+[ -n "$MKT" ] || MKT="en-US"
 [ -n "$RES" ] || RES="1920x1080"
 
 API_URL="https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=${MKT}"
@@ -69,7 +69,7 @@ let meta = {
 	copyright: getenv("COPYRIGHT") || "",
 	copyrightlink: getenv("COPYRIGHTLINK") || "",
 	startdate: getenv("STARTDATE") || "",
-	mkt: getenv("MKT") || "zh-CN",
+	mkt: getenv("MKT") || "en-US",
 	resolution: getenv("RES") || "1920x1080",
 	updated_at: time()
 };

@@ -1,6 +1,34 @@
 (function () {
   'use strict';
 
+  var IS_ZH = /^zh\b/i.test((navigator.language || (navigator.languages && navigator.languages[0]) || ''));
+
+  var STRINGS = IS_ZH ? {
+    lang: 'zh-CN',
+    searchPlaceholder: '搜索或筛选…',
+    toggleTheme: '切换深浅主题',
+    luciSettings: 'LuCI 设置',
+    emptyConfig: '配置中还没有服务或书签，请前往 LuCI → 服务 → Homepage 编辑 YAML。',
+    matchHint: function (n) { return n + ' 项 · Enter 搜索'; },
+    webSearchHint: 'Enter 网页搜索',
+    fetchConfigErr: function (s) { return '无法加载 config.yaml (HTTP ' + s + ')'; },
+    yamlParseErr: function (m) { return 'YAML 解析失败：' + m; },
+    loadErr: function (m) { return '加载失败：' + m; }
+  } : {
+    lang: 'en',
+    searchPlaceholder: 'Search or filter...',
+    toggleTheme: 'Toggle light/dark theme',
+    luciSettings: 'LuCI Settings',
+    emptyConfig: 'No services or bookmarks configured yet. Open LuCI -> Services -> Homepage to edit YAML.',
+    matchHint: function (n) { return n + (n === 1 ? ' match' : ' matches') + ' · Enter to search'; },
+    webSearchHint: 'Enter for web search',
+    fetchConfigErr: function (s) { return 'Failed to load config.yaml (HTTP ' + s + ')'; },
+    yamlParseErr: function (m) { return 'YAML parse error: ' + m; },
+    loadErr: function (m) { return 'Load error: ' + m; }
+  };
+
+  var MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
   var SEARCH_PROVIDERS = {
     google: 'https://www.google.com/search?q=%s',
     bing: 'https://www.bing.com/search?q=%s',
@@ -40,7 +68,7 @@
     return span;
   }
 
-  function resolveIconCandidates(icon) {
+  function resolveIconCandidates(icon, allowCdn) {
     if (!icon) return { type: 'none' };
     var raw = String(icon).trim();
     if (!raw) return { type: 'none' };
@@ -57,6 +85,7 @@
       return { type: 'img', urls: [raw.replace(/^\/+/, '')] };
     }
     if (/^sh-[A-Za-z0-9._-]+$/.test(raw)) {
+      if (!allowCdn) return { type: 'none' };
       var shName = raw.slice(3).replace(/\.(svg|png|webp)$/i, '');
       return {
         type: 'img',
@@ -67,6 +96,7 @@
       };
     }
     if (/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(raw)) {
+      if (!allowCdn) return { type: 'none' };
       var dashName = raw.replace(/\.(svg|png|webp)$/i, '');
       return {
         type: 'img',
@@ -80,8 +110,8 @@
     return { type: 'emoji', text: raw };
   }
 
-  function renderIcon(container, icon, name, abbr) {
-    var spec = resolveIconCandidates(icon);
+  function renderIcon(container, icon, name, abbr, allowCdn) {
+    var spec = resolveIconCandidates(icon, allowCdn);
     if (spec.type === 'emoji') {
       container.textContent = spec.text;
       return;
@@ -122,14 +152,26 @@
     return Math.min(hi, Math.max(lo, n));
   }
 
+  function initLocale() {
+    document.documentElement.lang = STRINGS.lang;
+    var input = document.getElementById('search-input');
+    if (input) input.placeholder = STRINGS.searchPlaceholder;
+    var themeBtn = document.getElementById('theme-btn');
+    if (themeBtn) themeBtn.title = STRINGS.toggleTheme;
+    var luciBtn = document.getElementById('luci-btn');
+    if (luciBtn) luciBtn.title = STRINGS.luciSettings;
+  }
+
   function initClock() {
     var el = document.getElementById('site-clock');
     if (!el) return;
     function tick() {
       var d = new Date();
       var pad = function (n) { return n < 10 ? '0' + n : String(n); };
-      el.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
-        pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var hhmm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+      el.textContent = IS_ZH
+        ? ((d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm)
+        : (MONTHS_EN[d.getMonth()] + ' ' + d.getDate() + ', ' + hhmm);
     }
     tick();
     setInterval(tick, 15000);
@@ -233,7 +275,7 @@
     return groups;
   }
 
-  function buildServiceGroupEl(group, layoutCfg, defaultCols, newTab) {
+  function buildServiceGroupEl(group, layoutCfg, defaultCols, newTab, allowCdn) {
     var cfg = (layoutCfg && layoutCfg[group.name]) || {};
     var isRow = cfg.style === 'row';
     var cols = clamp(cfg.columns, 1, 6, clamp(defaultCols, 1, 6, 4));
@@ -265,7 +307,7 @@
 
       var ico = document.createElement('div');
       ico.className = 'svc-icon';
-      renderIcon(ico, item.icon, item.name, item.abbr);
+      renderIcon(ico, item.icon, item.name, item.abbr, allowCdn);
 
       var body = document.createElement('div');
       body.className = 'svc-body';
@@ -307,10 +349,11 @@
     var bookmarkGroups = normalizeGroupList(bookmarksRaw);
     var newTab = settings.open_new_tab !== false;
     var defaultCols = settings.layout_columns || 4;
+    var allowCdn = settings.icon_cdn === true;
 
     if (!serviceGroups.length && !bookmarkGroups.length) {
       empty.hidden = false;
-      empty.textContent = '配置中还没有服务或书签，请前往 LuCI → 服务 → Homepage 编辑 YAML。';
+      empty.textContent = STRINGS.emptyConfig;
       return;
     }
 
@@ -326,7 +369,7 @@
     }
 
     serviceGroups.forEach(function (group) {
-      var built = buildServiceGroupEl(group, layoutCfg, defaultCols, newTab);
+      var built = buildServiceGroupEl(group, layoutCfg, defaultCols, newTab, allowCdn);
       if (built.isRow) {
         flushColGroups();
         built.el.classList.add('services-block');
@@ -366,7 +409,7 @@
 
           var ico = document.createElement('div');
           ico.className = 'bm-icon';
-          renderIcon(ico, item.icon, item.name, item.abbr);
+          renderIcon(ico, item.icon, item.name, item.abbr, allowCdn);
 
           var body = document.createElement('div');
           body.className = 'bm-body';
@@ -432,7 +475,7 @@
       }
 
       if (hint) {
-        hint.textContent = q ? (visibleCount ? (visibleCount + ' 项 · Enter 搜索') : 'Enter 网页搜索') : '/';
+        hint.textContent = q ? (visibleCount ? STRINGS.matchHint(visibleCount) : STRINGS.webSearchHint) : '/';
       }
     }
 
@@ -482,6 +525,7 @@
     }
   }
 
+  initLocale();
   initClock();
   setupThemeToggle();
 
@@ -490,7 +534,7 @@
       return r.ok ? r.json() : {};
     }).catch(function () { return {}; }),
     fetch('config.yaml', { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('无法加载 config.yaml (HTTP ' + r.status + ')');
+      if (!r.ok) throw new Error(STRINGS.fetchConfigErr(r.status));
       return r.text();
     })
   ]).then(function (results) {
@@ -502,9 +546,9 @@
       var doc = window.MiniYaml.parse(yamlText);
       renderDashboard(doc, settings);
     } catch (err) {
-      showError('YAML 解析失败：' + (err.message || err));
+      showError(STRINGS.yamlParseErr(err.message || err));
     }
   }).catch(function (err) {
-    showError('加载失败：' + (err.message || err));
+    showError(STRINGS.loadErr(err.message || err));
   });
 })();

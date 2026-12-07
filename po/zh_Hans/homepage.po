@@ -24,6 +24,9 @@ msgstr "10–150，默认 65。"
 msgid "Active"
 msgstr "使用中"
 
+msgid "Allow the dashboard page to fetch shorthand icons (such as \"openwrt\" or \"sh-fnos\") from cdn.jsdelivr.net. When disabled (default), shorthands render as local colored monograms with zero external requests; uploaded /icons/* files, Emoji, and explicit URLs always work."
+msgstr "允许导航页从 cdn.jsdelivr.net 拉取简写图标（如 openwrt、sh-fnos）。关闭时（默认）不发起外网请求，简写自动渲染为本地彩色首字母徽标；本地上传的 /icons/*、Emoji 和完整图片链接始终可用。"
+
 msgid "Alphanumeric characters, hyphens, and underscores only (e.g. \"home\" serves at http://<router-ip>/home/)."
 msgstr "仅支持字母、数字、连字符和下划线（例如 home 对应 http://<路由IP>/home/）。"
 
@@ -135,9 +138,6 @@ msgstr "启用 Homepage"
 msgid "External Image URL"
 msgstr "外部壁纸链接"
 
-msgid "External base URL to load Monaco Editor on the YAML Config page. Leave empty or if unreachable to automatically fall back to a plain textarea."
-msgstr "YAML 配置页外部加载 Monaco 的基址；加载失败或留空时自动降级为纯文本编辑器。"
-
 msgid "Failed to fetch Bing wallpaper: %s"
 msgstr "拉取 Bing 壁纸失败：%s"
 
@@ -159,8 +159,8 @@ msgstr "格式提示："
 msgid "Homepage"
 msgstr "Homepage 导航"
 
-msgid "Homepage-compatible schema (layout / services / bookmarks). Icons support dashboard-icons shorthand (e.g. openwrt), selfh.st shorthand (e.g. sh-fnos), uploaded icons (e.g. /icons/custom.svg), direct URLs, or Emoji."
-msgstr "结构兼容 Homepage（layout / services / bookmarks）。图标支持 dashboard-icons 简写（如 openwrt）、selfh.st 简写（如 sh-fnos）、本地上传图标（如 /icons/custom.svg）、完整 URL 或 Emoji。"
+msgid "Homepage-compatible schema (layout / services / bookmarks). Icons support uploaded icons (e.g. /icons/custom.svg), direct URLs, Emoji, or optional CDN shorthands (e.g. openwrt, sh-fnos) when enabled in Settings."
+msgstr "结构兼容 Homepage（layout / services / bookmarks）。图标支持本地上传图标（如 /icons/custom.svg）、完整 URL、Emoji，或在基本设置中开启 CDN 后使用简写（如 openwrt、sh-fnos）。"
 
 msgid "Hosting"
 msgstr "服务与托管"
@@ -177,8 +177,8 @@ msgstr "导入失败"
 msgid "Light"
 msgstr "浅色"
 
-msgid "Lightweight pure-static Homepage-style dashboard supporting subpath or dedicated port hosting, YAML editing with external Monaco Editor (textarea fallback), and local upload, external URL, or automatic Bing daily wallpapers."
-msgstr "极简纯静态 Homepage 风格书签与服务导航，支持子路径或独立端口托管、Monaco YAML 编辑（失败自动降级纯文本）及本地上传/外链/Bing 每日壁纸。"
+msgid "Lightweight pure-static Homepage-style dashboard supporting subpath or dedicated port hosting, YAML editing (built-in textarea with optional external Monaco CDN), and offline solid-color, local upload, external URL, or optional Bing daily wallpapers."
+msgstr "极简纯静态 Homepage 风格书签与服务导航，支持子路径或独立端口托管、内置纯文本 YAML 编辑（可选外部 Monaco CDN）及纯色/本地上传/外链/可选 Bing 每日壁纸。"
 
 msgid "Listen Port"
 msgstr "监听端口"
@@ -219,6 +219,9 @@ msgstr "打开导航页"
 msgid "Open Links in New Tab"
 msgstr "新标签页打开链接"
 
+msgid "Optional external base URL to load Monaco Editor on the YAML Config page (disabled by default for offline use and to avoid loading third-party scripts in the LuCI admin context). Leave empty to use the built-in plain textarea."
+msgstr "YAML 配置页可选的外部 Monaco CDN 基址（默认留空以支持完全离线并避免在 LuCI 管理后台加载第三方脚本）。留空则使用内置纯文本编辑器。"
+
 msgid "Page Title"
 msgstr "页面标题"
 
@@ -245,6 +248,9 @@ msgstr "将用示例模板替换当前编辑器内容（保存前不会覆盖磁
 
 msgid "Reserved path is not allowed: %s"
 msgstr "不能使用系统保留路径：%s"
+
+msgid "Resolve Icon Shorthands via CDN"
+msgstr "通过 CDN 解析图标简写"
 
 msgid "Running"
 msgstr "运行中"
@@ -314,6 +320,9 @@ msgstr "上传图标 (SVG/PNG/ICO)"
 
 msgid "Upload Image"
 msgstr "选择图片上传"
+
+msgid "Upload below or manage all wallpapers and icons on the \"Wallpapers & Icons\" tab."
+msgstr "可在此直接上传，或在「壁纸与图标」标签页管理所有壁纸和图标。"
 
 msgid "Upload failed (HTTP %d)"
 msgstr "上传失败 (HTTP %d)"

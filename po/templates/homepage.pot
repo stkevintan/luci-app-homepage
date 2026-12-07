@@ -22,6 +22,9 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
+msgid "Allow the dashboard page to fetch shorthand icons (such as \"openwrt\" or \"sh-fnos\") from cdn.jsdelivr.net. When disabled (default), shorthands render as local colored monograms with zero external requests; uploaded /icons/* files, Emoji, and explicit URLs always work."
+msgstr ""
+
 msgid "Alphanumeric characters, hyphens, and underscores only (e.g. \"home\" serves at http://<router-ip>/home/)."
 msgstr ""
 
@@ -133,9 +136,6 @@ msgstr ""
 msgid "External Image URL"
 msgstr ""
 
-msgid "External base URL to load Monaco Editor on the YAML Config page. Leave empty or if unreachable to automatically fall back to a plain textarea."
-msgstr ""
-
 msgid "Failed to fetch Bing wallpaper: %s"
 msgstr ""
 
@@ -157,7 +157,7 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-msgid "Homepage-compatible schema (layout / services / bookmarks). Icons support dashboard-icons shorthand (e.g. openwrt), selfh.st shorthand (e.g. sh-fnos), uploaded icons (e.g. /icons/custom.svg), direct URLs, or Emoji."
+msgid "Homepage-compatible schema (layout / services / bookmarks). Icons support uploaded icons (e.g. /icons/custom.svg), direct URLs, Emoji, or optional CDN shorthands (e.g. openwrt, sh-fnos) when enabled in Settings."
 msgstr ""
 
 msgid "Hosting"
@@ -175,7 +175,7 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-msgid "Lightweight pure-static Homepage-style dashboard supporting subpath or dedicated port hosting, YAML editing with external Monaco Editor (textarea fallback), and local upload, external URL, or automatic Bing daily wallpapers."
+msgid "Lightweight pure-static Homepage-style dashboard supporting subpath or dedicated port hosting, YAML editing (built-in textarea with optional external Monaco CDN), and offline solid-color, local upload, external URL, or optional Bing daily wallpapers."
 msgstr ""
 
 msgid "Listen Port"
@@ -217,6 +217,9 @@ msgstr ""
 msgid "Open Links in New Tab"
 msgstr ""
 
+msgid "Optional external base URL to load Monaco Editor on the YAML Config page (disabled by default for offline use and to avoid loading third-party scripts in the LuCI admin context). Leave empty to use the built-in plain textarea."
+msgstr ""
+
 msgid "Page Title"
 msgstr ""
 
@@ -242,6 +245,9 @@ msgid "Replace editor content with the sample template? (Disk file is not modifi
 msgstr ""
 
 msgid "Reserved path is not allowed: %s"
+msgstr ""
+
+msgid "Resolve Icon Shorthands via CDN"
 msgstr ""
 
 msgid "Running"
@@ -311,6 +317,9 @@ msgid "Upload Icon (SVG/PNG/ICO)"
 msgstr ""
 
 msgid "Upload Image"
+msgstr ""
+
+msgid "Upload below or manage all wallpapers and icons on the \"Wallpapers & Icons\" tab."
 msgstr ""
 
 msgid "Upload failed (HTTP %d)"

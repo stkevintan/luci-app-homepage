@@ -19,8 +19,10 @@ jobs:
         run: |
           find htdocs root tests -name '*.js' -print0 | xargs -0 -n1 node --check
 
-      - name: Run YAML parser unit tests
-        run: node tests/yaml.test.js
+      - name: Run unit tests and i18n/default checks
+        run: |
+          node tests/yaml.test.js
+          node tests/i18n-defaults.test.js
 
       - name: Validate JSON files
         run: |
@@ -32,3 +34,5 @@ jobs:
           sh -n uninstall.sh
           sh -n root/etc/init.d/homepage
           sh -n root/usr/libexec/homepage-bing.sh
+          bash -n scripts/sdk-build.sh
+          bash -n scripts/verify-packages.sh
