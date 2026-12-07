@@ -9,10 +9,10 @@ LUCI_PKGARCH:=all
 
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=stkevintan <stkevintan@zju.edu.cn>
+LUCI_MAINTAINER:=$(PKG_MAINTAINER)
 
 define Package/luci-app-homepage/conffiles
 /etc/config/homepage
-/etc/homepage/config.yaml
 /etc/homepage/
 endef
 

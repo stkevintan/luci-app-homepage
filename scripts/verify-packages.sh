@@ -77,11 +77,16 @@ if [ "$FORMAT" = "ipk" ]; then
 	cat "$TMP_DIR/main/ctrl/conffiles"
 	echo "--- postinst ---"
 	cat "$TMP_DIR/main/ctrl/postinst"
+	echo "--- postinst-pkg ---"
+	cat "$TMP_DIR/main/ctrl/postinst-pkg"
 	echo "--- prerm ---"
 	cat "$TMP_DIR/main/ctrl/prerm"
+	echo "--- prerm-pkg ---"
+	cat "$TMP_DIR/main/ctrl/prerm-pkg"
 
 	assert_grep "$TMP_DIR/main/ctrl/control" '^Package: luci-app-homepage$' 'main package name'
 	assert_grep "$TMP_DIR/main/ctrl/control" '^Architecture: all$' 'main package arch=all'
+	assert_grep "$TMP_DIR/main/ctrl/control" '^Maintainer: stkevintan <stkevintan@zju\.edu\.cn>$' 'main package maintainer'
 	assert_grep "$TMP_DIR/main/ctrl/control" 'luci-base' 'depends on luci-base'
 	assert_grep "$TMP_DIR/main/ctrl/control" 'uhttpd' 'depends on uhttpd'
 	assert_grep "$TMP_DIR/main/ctrl/control" 'rpcd-mod-ucode' 'depends on rpcd-mod-ucode'
@@ -89,14 +94,20 @@ if [ "$FORMAT" = "ipk" ]; then
 
 	assert_grep "$TMP_DIR/main/ctrl/conffiles" '^/etc/config/homepage$' 'conffiles /etc/config/homepage'
 	assert_grep "$TMP_DIR/main/ctrl/conffiles" '^/etc/homepage/config\.yaml$' 'conffiles /etc/homepage/config.yaml'
-	assert_grep "$TMP_DIR/main/ctrl/conffiles" '^/etc/homepage/$' 'conffiles /etc/homepage/'
+	if [ -n "$(sort "$TMP_DIR/main/ctrl/conffiles" | uniq -d)" ]; then
+		echo "ERROR: duplicate entries in conffiles:" >&2
+		cat "$TMP_DIR/main/ctrl/conffiles" >&2
+		exit 1
+	fi
 
 	sh -n "$TMP_DIR/main/ctrl/postinst"
+	sh -n "$TMP_DIR/main/ctrl/postinst-pkg"
 	sh -n "$TMP_DIR/main/ctrl/prerm"
+	sh -n "$TMP_DIR/main/ctrl/prerm-pkg"
 	assert_grep "$TMP_DIR/main/ctrl/postinst" 'default_postinst' 'postinst calls default_postinst'
-	assert_grep "$TMP_DIR/main/ctrl/postinst" 'rpcd reload' 'postinst reloads rpcd'
+	assert_grep "$TMP_DIR/main/ctrl/postinst-pkg" 'rpcd reload' 'postinst-pkg reloads rpcd'
 	assert_grep "$TMP_DIR/main/ctrl/prerm" 'default_prerm' 'prerm calls default_prerm'
-	assert_grep "$TMP_DIR/main/ctrl/prerm" 'PKG_UPGRADE' 'prerm guards upgrade'
+	assert_grep "$TMP_DIR/main/ctrl/prerm-pkg" 'PKG_UPGRADE' 'prerm-pkg guards upgrade'
 
 	for f in "${REQUIRED_FILES[@]}"; do
 		if [ ! -f "$TMP_DIR/main/data/$f" ]; then
@@ -145,6 +156,7 @@ elif [ "$FORMAT" = "apk" ]; then
 
 	assert_grep "$TMP_DIR/main.adb" 'name:[[:space:]]*luci-app-homepage$' 'main apk name'
 	assert_grep "$TMP_DIR/main.adb" 'arch:[[:space:]]*noarch$' 'main apk arch=noarch'
+	assert_grep "$TMP_DIR/main.adb" 'maintainer:[[:space:]]*stkevintan <stkevintan@zju\.edu\.cn>$' 'main apk maintainer'
 	assert_grep "$TMP_DIR/main.adb" 'luci-base' 'main apk depends on luci-base'
 	assert_grep "$TMP_DIR/main.adb" 'uhttpd' 'main apk depends on uhttpd'
 	assert_grep "$TMP_DIR/main.adb" 'rpcd-mod-ucode' 'main apk depends on rpcd-mod-ucode'
