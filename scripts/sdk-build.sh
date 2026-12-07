@@ -17,6 +17,11 @@ fi
 mkdir -p /builder/package/luci-app-homepage
 tar -C /src -cf - . | tar -C /builder/package/luci-app-homepage --no-same-owner -xf -
 
+# Use GitHub mirrors for OpenWrt feeds to avoid slow/rate-limited git.openwrt.org clones in CI
+if [ -f feeds.conf.default ]; then
+	sed -i -E 's;git\.openwrt\.org/(feed|project|openwrt);github.com/openwrt;g' feeds.conf.default
+fi
+
 ./scripts/feeds update base luci
 ./scripts/feeds install -p luci luci-base
 

@@ -21,10 +21,10 @@ jobs:
       matrix:
         include:
           - name: openwrt-24.10
-            image: openwrt/sdk:x86-64-openwrt-24.10
+            image: openwrt/sdk:x86-64-24.10.8
             format: ipk
           - name: openwrt-25.12
-            image: openwrt/sdk:x86-64-openwrt-25.12
+            image: openwrt/sdk:x86-64-25.12.6
             format: apk
 
     steps:
