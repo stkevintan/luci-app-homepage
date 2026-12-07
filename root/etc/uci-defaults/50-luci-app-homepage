@@ -1,0 +1,10 @@
+#!/bin/sh
+
+[ -n "$(uci -q get homepage.main)" ] || exit 0
+
+if [ -z "$(uci -q get homepage.main.icon_cdn)" ]; then
+	uci -q set homepage.main.icon_cdn='1'
+	uci -q commit homepage
+fi
+
+exit 0

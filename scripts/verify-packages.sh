@@ -40,6 +40,7 @@ REQUIRED_FILES=(
 	"etc/config/homepage"
 	"etc/homepage/config.yaml"
 	"etc/init.d/homepage"
+	"etc/uci-defaults/50-luci-app-homepage"
 	"usr/libexec/homepage-sync.uc"
 	"usr/libexec/homepage-bing.sh"
 	"usr/share/rpcd/ucode/homepage.uc"
@@ -56,6 +57,7 @@ REQUIRED_FILES=(
 
 REQUIRED_EXECS=(
 	"etc/init.d/homepage"
+	"etc/uci-defaults/50-luci-app-homepage"
 	"usr/libexec/homepage-sync.uc"
 	"usr/libexec/homepage-bing.sh"
 )

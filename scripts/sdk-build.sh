@@ -4,6 +4,16 @@ set -euo pipefail
 PKG_FORMAT="${PKG_FORMAT:?PKG_FORMAT must be ipk or apk}"
 MAKE_VERSION_ARGS="${MAKE_VERSION_ARGS:-}"
 
+cd /builder
+if [ ! -x ./scripts/feeds ]; then
+	if [ -x /builder/setup.sh ]; then
+		/builder/setup.sh
+	else
+		echo "ERROR: ./scripts/feeds not found and /builder/setup.sh missing" >&2
+		exit 1
+	fi
+fi
+
 mkdir -p /builder/package/luci-app-homepage
 tar -C /src -cf - . | tar -C /builder/package/luci-app-homepage --no-same-owner -xf -
 

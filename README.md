@@ -110,7 +110,7 @@ By default after installation, `luci-app-homepage` makes **zero outbound network
 | Feature | Default | External Domain (only when enabled) |
 | --- | --- | --- |
 | Background Source | `Solid Color` (offline) | `www.bing.com` (when switched to Bing Daily Wallpaper) or user-configured URL |
-| Icon Shorthands (`icon_cdn`) | Disabled (local monograms) | `cdn.jsdelivr.net` (`dashboard-icons` / `selfh.st`) |
+| Icon Shorthands (`icon_cdn`) | Disabled on fresh installs (local monograms); preserved as enabled on upgrades from earlier releases | `cdn.jsdelivr.net` (`dashboard-icons` / `selfh.st`) |
 | Monaco YAML Editor (`monaco_cdn`) | Empty (built-in `<textarea>`) | User-specified CDN base URL (e.g. `cdn.jsdelivr.net`) |
 
 ## Development & Tests

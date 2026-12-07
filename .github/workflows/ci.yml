@@ -33,6 +33,7 @@ jobs:
           sh -n install.sh
           sh -n uninstall.sh
           sh -n root/etc/init.d/homepage
+          sh -n root/etc/uci-defaults/50-luci-app-homepage
           sh -n root/usr/libexec/homepage-bing.sh
           bash -n scripts/sdk-build.sh
           bash -n scripts/verify-packages.sh
