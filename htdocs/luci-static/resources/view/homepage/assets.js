@@ -134,6 +134,28 @@ return view.extend({
 		} else {
 			bgList.forEach(function(f) {
 				var isCurrent = (st.bg_mode === 'upload' && st.bg_upload === f.name);
+				var useBtnAttrs = {
+					type: 'button',
+					class: 'btn cbi-button cbi-button-action',
+					click: function(ev) {
+						var b = ev.currentTarget;
+						b.disabled = true;
+						uci.set('homepage', 'main', 'bg_mode', 'upload');
+						uci.set('homepage', 'main', 'bg_upload', f.name);
+						uci.save().then(function() {
+							return uci.apply();
+						}).then(function() {
+							return callApply();
+						}).then(function() {
+							window.location.reload();
+						}).catch(function(err) {
+							b.disabled = false;
+							ui.addNotification(null, E('p', {}, _('Failed to set wallpaper: %s').format(err.message || err)), 'error');
+						});
+					}
+				};
+				if (isCurrent) useBtnAttrs.disabled = '';
+
 				bgGrid.appendChild(E('div', {
 					style: 'border:1px solid ' + (isCurrent ? '#10b981' : 'rgba(128,128,128,.3)') + ';border-radius:8px;overflow:hidden;display:flex;flex-direction:column;'
 				}, [
@@ -149,26 +171,21 @@ return view.extend({
 						]),
 						E('div', { style: 'font-size:11px;opacity:.7;' }, fmtSize(f.size)),
 						E('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
-							E('button', {
-								type: 'button',
-								class: 'btn cbi-button cbi-button-action',
-								disabled: isCurrent,
-								click: function() {
-									uci.set('homepage', 'main', 'bg_mode', 'upload');
-									uci.set('homepage', 'main', 'bg_upload', f.name);
-									uci.save().then(function() { return ui.changes.apply(false); }).then(function() {
-										return callApply();
-									}).then(function() {
-										window.location.reload();
-									});
-								}
-							}, isCurrent ? _('Current Wallpaper') : _('Set as Wallpaper')),
+							E('button', useBtnAttrs, isCurrent ? _('Current Wallpaper') : _('Set as Wallpaper')),
 							E('button', {
 								type: 'button',
 								class: 'btn cbi-button cbi-button-remove',
-								click: function() {
+								click: function(ev) {
 									if (!window.confirm(_('Delete wallpaper "%s"?').format(f.name))) return;
-									callDeleteAsset('bg', f.name).then(function() { window.location.reload(); });
+									var b = ev.currentTarget;
+									b.disabled = true;
+									callDeleteAsset('bg', f.name).then(function(r) {
+										if (r && r.ok === false) throw new Error(r.error || _('Delete failed'));
+										window.location.reload();
+									}).catch(function(err) {
+										b.disabled = false;
+										ui.addNotification(null, E('p', {}, _('Delete failed: %s').format(err.message || err)), 'error');
+									});
 								}
 							}, _('Delete'))
 						])
@@ -215,9 +232,17 @@ return view.extend({
 						E('button', {
 							type: 'button',
 							class: 'btn cbi-button cbi-button-remove',
-							click: function() {
+							click: function(ev) {
 								if (!window.confirm(_('Delete icon "%s"?').format(f.name))) return;
-								callDeleteAsset('icons', f.name).then(function() { window.location.reload(); });
+								var b = ev.currentTarget;
+								b.disabled = true;
+								callDeleteAsset('icons', f.name).then(function(r) {
+									if (r && r.ok === false) throw new Error(r.error || _('Delete failed'));
+									window.location.reload();
+								}).catch(function(err) {
+									b.disabled = false;
+									ui.addNotification(null, E('p', {}, _('Delete failed: %s').format(err.message || err)), 'error');
+								});
 							}
 						}, _('Delete'))
 					])
@@ -252,11 +277,20 @@ return view.extend({
 						? E('button', {
 							type: 'button',
 							class: 'btn cbi-button',
-							click: function() {
+							click: function(ev) {
+								var b = ev.currentTarget;
+								b.disabled = true;
 								uci.set('homepage', 'main', 'bg_mode', 'bing');
-								uci.save().then(function() { return ui.changes.apply(false); }).then(function() {
+								uci.save().then(function() {
+									return uci.apply();
+								}).then(function() {
 									return callApply();
-								}).then(function() { window.location.reload(); });
+								}).then(function() {
+									window.location.reload();
+								}).catch(function(err) {
+									b.disabled = false;
+									ui.addNotification(null, E('p', {}, _('Failed to switch background: %s').format(err.message || err)), 'error');
+								});
 							}
 						}, _('Use Bing Background'))
 						: E('span', { style: 'padding:5px 10px;border-radius:6px;background:#10b981;color:#fff;font-size:12px;' }, _('Bing Background Active'))

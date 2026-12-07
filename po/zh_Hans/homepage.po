@@ -123,6 +123,12 @@ msgstr "默认主题"
 msgid "Delete"
 msgstr "删除"
 
+msgid "Delete failed"
+msgstr "删除失败"
+
+msgid "Delete failed: %s"
+msgstr "删除失败：%s"
+
 msgid "Delete icon \"%s\"?"
 msgstr "确定删除图标 \"%s\"？"
 
@@ -140,6 +146,12 @@ msgstr "外部壁纸链接"
 
 msgid "Failed to fetch Bing wallpaper: %s"
 msgstr "拉取 Bing 壁纸失败：%s"
+
+msgid "Failed to set wallpaper: %s"
+msgstr "设置壁纸失败：%s"
+
+msgid "Failed to switch background: %s"
+msgstr "切换背景失败：%s"
 
 msgid "Fetch Bing Wallpaper Now"
 msgstr "立即拉取今日 Bing 壁纸"

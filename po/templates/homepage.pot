@@ -121,6 +121,12 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+msgid "Delete failed"
+msgstr ""
+
+msgid "Delete failed: %s"
+msgstr ""
+
 msgid "Delete icon \"%s\"?"
 msgstr ""
 
@@ -137,6 +143,12 @@ msgid "External Image URL"
 msgstr ""
 
 msgid "Failed to fetch Bing wallpaper: %s"
+msgstr ""
+
+msgid "Failed to set wallpaper: %s"
+msgstr ""
+
+msgid "Failed to switch background: %s"
 msgstr ""
 
 msgid "Fetch Bing Wallpaper Now"
