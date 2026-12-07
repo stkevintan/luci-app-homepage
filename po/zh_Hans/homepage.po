@@ -1,0 +1,367 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+
+msgid "-- Select --"
+msgstr "-- 请选择 --"
+
+msgid "%s columns"
+msgstr "%s 列"
+
+msgid "0-100, lower values darken the overlay for better text contrast (default 65)."
+msgstr "0–100，数值越低遮罩越暗（文字更清晰），默认 65。"
+
+msgid "0-200, default 85."
+msgstr "0–200，默认 85。"
+
+msgid "0-24, 0 disables blur."
+msgstr "0–24，0 为不模糊。"
+
+msgid "10-150, default 65."
+msgstr "10–150，默认 65。"
+
+msgid "Active"
+msgstr "使用中"
+
+msgid "Alphanumeric characters, hyphens, and underscores only (e.g. \"home\" serves at http://<router-ip>/home/)."
+msgstr "仅支持字母、数字、连字符和下划线（例如 home 对应 http://<路由IP>/home/）。"
+
+msgid "Any direct https:// image URL or random wallpaper endpoint."
+msgstr "支持任意 https:// 图片地址或随机壁纸 API。"
+
+msgid "Appearance"
+msgstr "外观与交互"
+
+msgid "Auto-Refresh Daily"
+msgstr "每日定时刷新"
+
+msgid "Automatic Bing Daily Wallpaper (cached in RAM)"
+msgstr "自动 Bing 每日壁纸（缓存于内存）"
+
+msgid "Automatically refreshes /tmp/homepage/bing/bing.jpg daily at 06:15 via cron (stored in RAM, zero flash wear)."
+msgstr "启用后每日 06:15 通过 cron 自动更新 /tmp/homepage/bing/bing.jpg（不消耗闪存）。"
+
+msgid "Backdrop Color"
+msgstr "背景底色"
+
+msgid "Background"
+msgstr "背景壁纸"
+
+msgid "Background Blur (px)"
+msgstr "背景模糊 (px)"
+
+msgid "Background Brightness (%)"
+msgstr "背景亮度 (%)"
+
+msgid "Background Saturation (%)"
+msgstr "背景饱和度 (%)"
+
+msgid "Background Source"
+msgstr "背景来源"
+
+msgid "Background Visibility (%)"
+msgstr "背景可见度 (%)"
+
+msgid "Bing Background Active"
+msgstr "当前已启用 Bing 背景"
+
+msgid "Bing Daily Wallpaper Cache (/tmp RAM)"
+msgstr "Bing 每日壁纸缓存（/tmp 内存）"
+
+msgid "Bing Market"
+msgstr "Bing 地区"
+
+msgid "Bing Resolution"
+msgstr "Bing 分辨率"
+
+msgid "Bing daily wallpaper updated."
+msgstr "Bing 今日壁纸已更新。"
+
+msgid "Configuration"
+msgstr "配置选项"
+
+msgid "Copied: %s"
+msgstr "已复制：%s"
+
+msgid "Copy Path"
+msgstr "复制路径"
+
+msgid "Current Wallpaper"
+msgstr "当前壁纸"
+
+msgid "Custom Icons"
+msgstr "自定义图标"
+
+msgid "Custom Search URL"
+msgstr "自定义搜索模板"
+
+msgid "Custom URL"
+msgstr "自定义 URL"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Date: %s · Market: %s · Resolution: %s"
+msgstr "日期：%s · 地区：%s · 分辨率：%s"
+
+msgid "Dedicated Port"
+msgstr "独立端口"
+
+msgid "Dedicated Port (standalone uHTTPd)"
+msgstr "独立端口（专用 uHTTPd）"
+
+msgid "Default Row Columns"
+msgstr "行分组默认列数"
+
+msgid "Default Theme"
+msgstr "默认主题"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete icon \"%s\"?"
+msgstr "确定删除图标 \"%s\"？"
+
+msgid "Delete wallpaper \"%s\"?"
+msgstr "确定删除壁纸 \"%s\"？"
+
+msgid "Disabled"
+msgstr "未启用"
+
+msgid "Enable Homepage"
+msgstr "启用 Homepage"
+
+msgid "External Image URL"
+msgstr "外部壁纸链接"
+
+msgid "External base URL to load Monaco Editor on the YAML Config page. Leave empty or if unreachable to automatically fall back to a plain textarea."
+msgstr "YAML 配置页外部加载 Monaco 的基址；加载失败或留空时自动降级为纯文本编辑器。"
+
+msgid "Failed to fetch Bing wallpaper: %s"
+msgstr "拉取 Bing 壁纸失败：%s"
+
+msgid "Fetch Bing Wallpaper Now"
+msgstr "立即拉取今日 Bing 壁纸"
+
+msgid "Fetch failed"
+msgstr "拉取失败"
+
+msgid "File size must not exceed 5 MB"
+msgstr "文件大小不能超过 5 MB"
+
+msgid "Follow Browser"
+msgstr "跟随浏览器"
+
+msgid "Format hint:"
+msgstr "格式提示："
+
+msgid "Homepage"
+msgstr "Homepage 导航"
+
+msgid "Homepage-compatible schema (layout / services / bookmarks). Icons support dashboard-icons shorthand (e.g. openwrt), selfh.st shorthand (e.g. sh-fnos), uploaded icons (e.g. /icons/custom.svg), direct URLs, or Emoji."
+msgstr "结构兼容 Homepage（layout / services / bookmarks）。图标支持 dashboard-icons 简写（如 openwrt）、selfh.st 简写（如 sh-fnos）、本地上传图标（如 /icons/custom.svg）、完整 URL 或 Emoji。"
+
+msgid "Hosting"
+msgstr "服务与托管"
+
+msgid "Hosting Mode"
+msgstr "托管方式"
+
+msgid "Image must be 5 MB or smaller (under 500 KB is recommended to save router flash)."
+msgstr "图片不能超过 5 MB（建议压缩到 500 KB 以内节省路由闪存）。"
+
+msgid "Import failed"
+msgstr "导入失败"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Lightweight pure-static Homepage-style dashboard supporting subpath or dedicated port hosting, YAML editing with external Monaco Editor (textarea fallback), and local upload, external URL, or automatic Bing daily wallpapers."
+msgstr "极简纯静态 Homepage 风格书签与服务导航，支持子路径或独立端口托管、Monaco YAML 编辑（失败自动降级纯文本）及本地上传/外链/Bing 每日壁纸。"
+
+msgid "Listen Port"
+msgstr "监听端口"
+
+msgid "Load Sample"
+msgstr "填充示例"
+
+msgid "Loading Monaco..."
+msgstr "正在加载 Monaco…"
+
+msgid "Local Wallpapers"
+msgstr "本地壁纸"
+
+msgid "Mode:"
+msgstr "模式："
+
+msgid "Monaco Editor CDN"
+msgstr "Monaco Editor CDN"
+
+msgid "No Bing wallpaper cached in RAM yet. Click \"Refresh Bing Now\" to fetch."
+msgstr "当前内存中尚未缓存 Bing 壁纸，点击「立即刷新 Bing 壁纸」即可获取。"
+
+msgid "No custom icons yet. Upload icons and reference them in YAML as \"icon: /icons/<filename>\"."
+msgstr "暂无本地自定义图标。上传后在 YAML 中写 icon: /icons/文件名 即可引用。"
+
+msgid "No local wallpapers yet. Uploaded files are stored in /etc/homepage/assets/bg/."
+msgstr "暂无本地壁纸。上传的图片保存在 /etc/homepage/assets/bg/。"
+
+msgid "Not cached yet. Click the button below to fetch today's Bing wallpaper."
+msgstr "尚未拉取本地缓存，点击下方按钮立即拉取。"
+
+msgid "Only letters, digits, \"-\" and \"_\" are allowed"
+msgstr "仅允许字母、数字、- 和 _"
+
+msgid "Open Dashboard"
+msgstr "打开导航页"
+
+msgid "Open Links in New Tab"
+msgstr "新标签页打开链接"
+
+msgid "Page Title"
+msgstr "页面标题"
+
+msgid "Plain Text Mode"
+msgstr "纯文本模式"
+
+msgid "Plain Text Mode (Monaco unavailable)"
+msgstr "纯文本模式（Monaco 加载失败）"
+
+msgid "Quick Upload"
+msgstr "快速上传壁纸"
+
+msgid "Refresh Bing Now"
+msgstr "立即刷新 Bing 壁纸"
+
+msgid "Reload"
+msgstr "重新加载"
+
+msgid "Reloaded configuration from router."
+msgstr "已从路由器重新加载配置。"
+
+msgid "Replace editor content with the sample template? (Disk file is not modified until you save.)"
+msgstr "将用示例模板替换当前编辑器内容（保存前不会覆盖磁盘文件），继续？"
+
+msgid "Reserved path is not allowed: %s"
+msgstr "不能使用系统保留路径：%s"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Save Config (Ctrl+S)"
+msgstr "保存配置 (Ctrl+S)"
+
+msgid "Save failed: %s"
+msgstr "保存失败：%s"
+
+msgid "Saved (%d bytes). Reload the dashboard page to view changes."
+msgstr "配置已保存（%d 字节），刷新导航页即可生效。"
+
+msgid "Search Engine"
+msgstr "搜索引擎"
+
+msgid "Set as Wallpaper"
+msgstr "设为壁纸"
+
+msgid "Settings"
+msgstr "基本设置"
+
+msgid "Show Search Bar"
+msgstr "显示顶部搜索栏"
+
+msgid "Solid Color"
+msgstr "纯色背景"
+
+msgid "Stored at /etc/homepage/config.yaml and parsed client-side by the static dashboard."
+msgstr "配置文件保存在 /etc/homepage/config.yaml，由静态页面在浏览器端实时解析渲染。"
+
+msgid "Subpath"
+msgstr "访问子路径"
+
+msgid "Subpath (reuse main uHTTPd)"
+msgstr "子路径（复用主 uHTTPd）"
+
+msgid "Subpath cannot be empty"
+msgstr "子路径不能为空"
+
+msgid "Subpath mode reuses the primary uHTTPd server with zero extra background processes; Dedicated Port mode spawns a lightweight procd-managed uHTTPd instance."
+msgstr "子路径模式直接复用主 uHTTPd，零额外常驻进程；独立端口模式由 procd 启动轻量 uHTTPd。"
+
+msgid "TCP port for the dedicated uHTTPd instance (1024-65535). Avoid conflicts with LuCI or other services."
+msgstr "独立 uHTTPd 监听端口（1024–65535），避免与 LuCI 或其他服务冲突。"
+
+msgid "Today's Bing Wallpaper"
+msgstr "今日 Bing 壁纸"
+
+msgid "Today's wallpaper cached"
+msgstr "今日壁纸已缓存"
+
+msgid "Type to filter services and bookmarks live, or press Enter to search the web. Press \"/\" to focus and \"Esc\" to clear."
+msgstr "输入关键词实时过滤服务/书签，按回车使用搜索引擎搜索。快捷键 / 聚焦，Esc 清空。"
+
+msgid "URL:"
+msgstr "访问地址："
+
+msgid "Unknown error"
+msgstr "未知错误"
+
+msgid "Upload & Activate Wallpaper"
+msgstr "上传壁纸并启用"
+
+msgid "Upload Icon (SVG/PNG/ICO)"
+msgstr "上传图标 (SVG/PNG/ICO)"
+
+msgid "Upload Image"
+msgstr "选择图片上传"
+
+msgid "Upload failed (HTTP %d)"
+msgstr "上传失败 (HTTP %d)"
+
+msgid "Upload failed: %s"
+msgstr "上传失败：%s"
+
+msgid "Uploaded Local Wallpaper"
+msgstr "本地上传壁纸"
+
+msgid "Uploaded Wallpaper"
+msgstr "已上传壁纸"
+
+msgid "Uploaded and activated: %s"
+msgstr "已上传并设为当前壁纸：%s"
+
+msgid "Uploaded wallpapers and icons are stored in /etc/homepage/assets/ (keep images under 500 KB to conserve router flash). Bing wallpapers are cached in /tmp RAM."
+msgstr "壁纸与图标保存在 /etc/homepage/assets/（建议单图控制在 500 KB 内以节省路由闪存）；Bing 壁纸保存在 /tmp 内存中。"
+
+msgid "Uploaded: %s (%s)"
+msgstr "已上传：%s (%s)"
+
+msgid "Uploading..."
+msgstr "上传中…"
+
+msgid "Use %s as the query placeholder, e.g. https://kagi.com/search?q=%s"
+msgstr "使用 %s 作为查询词占位符，例如 https://kagi.com/search?q=%s"
+
+msgid "Use Bing Background"
+msgstr "切换为 Bing 背景"
+
+msgid "Used when a group sets \"style: row\" in YAML without specifying \"columns\"."
+msgstr "当 YAML 中 layout 指定 style: row 且未写 columns 时使用。"
+
+msgid "Valid YAML (%d services, %d bookmarks)"
+msgstr "YAML 有效（%d 个服务，%d 个书签）"
+
+msgid "Wallpaper uploaded. Reloading list..."
+msgstr "壁纸上传成功，正在刷新列表…"
+
+msgid "Wallpapers & Icons"
+msgstr "壁纸与图标"
+
+msgid "YAML Config"
+msgstr "YAML 配置"
+
+msgid "YAML Configuration"
+msgstr "YAML 导航配置"
+
+msgid "YAML syntax error detected:\n%s\n\nSave anyway?"
+msgstr "当前 YAML 存在语法错误：\n%s\n\n仍要强制保存吗？"

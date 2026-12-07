@@ -1,0 +1,21 @@
+{
+	"luci-app-homepage": {
+		"description": "Grant access to Homepage navigation dashboard configuration and assets",
+		"read": {
+			"uci": [ "homepage" ],
+			"ubus": {
+				"luci.homepage": [ "status", "get_yaml", "list_assets" ]
+			}
+		},
+		"write": {
+			"uci": [ "homepage" ],
+			"cgi-io": [ "upload" ],
+			"file": {
+				"/tmp/homepage_upload.tmp": [ "read", "write" ]
+			},
+			"ubus": {
+				"luci.homepage": [ "save_yaml", "import_upload", "delete_asset", "refresh_bing", "apply" ]
+			}
+		}
+	}
+}

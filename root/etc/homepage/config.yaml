@@ -1,0 +1,78 @@
+# Homepage-compatible YAML configuration (layout / services / bookmarks)
+# Supported icon formats:
+#   - dashboard-icons shorthand: openwrt, proxmox, home-assistant, github
+#   - selfh.st shorthand:        sh-fnos, sh-qbittorrent
+#   - Local uploaded icon:       /icons/custom.svg
+#   - Direct image URL:          https://example.com/favicon.ico
+#   - Emoji:                     🌐
+
+layout:
+  General:
+    style: row
+    columns: 4
+
+services:
+  - General:
+      - OpenWrt:
+          icon: openwrt
+          href: http://192.168.1.1/
+          description: Router Administration
+      - Proxmox VE:
+          icon: proxmox
+          href: https://192.168.1.2:8006/
+          description: Virtualization Host
+      - NAS:
+          icon: synology
+          href: http://192.168.1.3:5000/
+          description: Network Storage
+      - Home Assistant:
+          icon: home-assistant
+          href: http://192.168.1.4:8123/
+          description: Smart Home Hub
+
+  - Media:
+      - Jellyfin:
+          icon: jellyfin
+          href: http://192.168.1.3:8096/
+          description: Media Server
+      - Immich:
+          icon: immich
+          href: http://192.168.1.3:2283/
+          description: Photo & Video Backup
+
+  - Network:
+      - AdGuard Home:
+          icon: adguard-home
+          href: http://192.168.1.1:3000/
+          description: DNS Filtering
+      - Portainer:
+          icon: portainer
+          href: http://192.168.1.3:9000/
+          description: Container Management
+
+  - Tools:
+      - Vaultwarden:
+          icon: bitwarden
+          href: https://vault.example.com/
+          description: Password Manager
+      - Uptime Kuma:
+          icon: uptime-kuma
+          href: http://192.168.1.3:3001/
+          description: Service Monitoring
+
+bookmarks:
+  - Developer:
+      - GitHub:
+          - icon: github-light
+            href: https://github.com/
+      - Cloudflare:
+          - icon: cloudflare
+            href: https://dash.cloudflare.com/
+
+  - Documentation:
+      - OpenWrt Wiki:
+          - icon: openwrt
+            href: https://openwrt.org/docs/start
+      - Dashboard Icons:
+          - icon: mdi-apps
+            href: https://dashboardicons.com/
