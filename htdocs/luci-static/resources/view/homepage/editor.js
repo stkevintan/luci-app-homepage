@@ -175,9 +175,11 @@ return view.extend({
 		var lastError = null;
 		var saveBtn = null;
 
+		var cdn = (st.monaco_cdn !== undefined) ? st.monaco_cdn : '';
+
 		var modeBadge = E('span', {
 			style: 'display:inline-block;padding:2px 8px;border-radius:999px;background:#475569;color:#fff;font-size:12px;'
-		}, _('Loading Monaco...'));
+		}, cdn ? _('Loading Monaco...') : _('Plain Text Mode'));
 
 		var validBadge = E('span', {
 			style: 'font-size:12px;margin-left:8px;'
@@ -325,16 +327,13 @@ return view.extend({
 			style: 'margin-top:10px;font-size:12px;opacity:.8;line-height:1.6;'
 		}, [
 			E('strong', {}, _('Format hint:') + ' '),
-			_('Homepage-compatible schema (layout / services / bookmarks). Icons support dashboard-icons shorthand (e.g. openwrt), selfh.st shorthand (e.g. sh-fnos), uploaded icons (e.g. /icons/custom.svg), direct URLs, or Emoji.')
+			_('Homepage-compatible schema (layout / services / bookmarks). Icons support uploaded icons (e.g. /icons/custom.svg), direct URLs, Emoji, or optional CDN shorthands (e.g. openwrt, sh-fnos) when enabled in Settings.')
 		]);
 
 		validateNow();
 
-		/* Try external Monaco CDN, fallback silently to textarea */
-		var cdn = (st.monaco_cdn !== undefined) ? st.monaco_cdn : 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
-		if (!cdn) {
-			modeBadge.textContent = _('Plain Text Mode');
-		} else {
+		/* Try external Monaco CDN if configured, fallback silently to textarea */
+		if (cdn) {
 			loadMonaco(cdn).then(function(monaco) {
 				var curVal = textareaEl.value;
 				textareaEl.style.display = 'none';

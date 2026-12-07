@@ -1,0 +1,137 @@
+name: OpenWrt SDK Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: sdk-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build-sdk:
+    name: Build (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: openwrt-24.10
+            image: openwrt/sdk:x86-64-24.10.8
+            format: ipk
+          - name: openwrt-25.12
+            image: openwrt/sdk:x86-64-25.12.6
+            format: apk
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build and verify packages with ${{ matrix.image }}
+        env:
+          SDK_IMAGE: ${{ matrix.image }}
+          PKG_FORMAT: ${{ matrix.format }}
+          SDK_NAME: ${{ matrix.name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP}/out-${SDK_NAME}"
+          mkdir -p "$OUT_DIR"
+          chmod 0777 "$OUT_DIR"
+
+          MAKE_VERSION_ARGS=""
+          if [ "$REF_TYPE" = "tag" ] && [[ "$REF_NAME" == v* ]]; then
+            VER="${REF_NAME#v}"
+            MAKE_VERSION_ARGS="PKG_VERSION=${VER} PKG_RELEASE=1 PKG_PO_VERSION=${VER}-r1"
+          fi
+
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -v "${OUT_DIR}:/out" \
+            -e "PKG_FORMAT=${PKG_FORMAT}" \
+            -e "MAKE_VERSION_ARGS=${MAKE_VERSION_ARGS}" \
+            "${SDK_IMAGE}" \
+            bash /src/scripts/sdk-build.sh
+
+          ls -la "$OUT_DIR"
+
+      - name: Upload built packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.name }}
+          path: ${{ runner.temp }}/out-${{ matrix.name }}/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build-sdk
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download 24.10 (.ipk) artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: packages-openwrt-24.10
+          path: release-assets
+
+      - name: Download 25.12 (.apk) artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: packages-openwrt-25.12
+          path: release-assets
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum *.ipk *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          IPK_MAIN=$(basename release-assets/luci-app-homepage_*.ipk)
+          IPK_ZH=$(basename release-assets/luci-i18n-homepage-zh-cn_*.ipk)
+          APK_MAIN=$(basename release-assets/luci-app-homepage-*.apk)
+          APK_ZH=$(basename release-assets/luci-i18n-homepage-zh-cn-*.apk)
+
+          printf '%s\n' \
+            'Architecture-independent (`all` / `noarch`) OpenWrt packages built with the official OpenWrt SDKs.' \
+            '' \
+            '### OpenWrt 25.12+ (`apk`)' \
+            '```sh' \
+            "apk add --allow-untrusted ${APK_MAIN}" \
+            '# Optional Simplified Chinese translation:' \
+            "apk add --allow-untrusted ${APK_ZH}" \
+            '```' \
+            '' \
+            '### OpenWrt 24.10 (`opkg`)' \
+            '```sh' \
+            "opkg install ${IPK_MAIN}" \
+            '# Optional Simplified Chinese translation:' \
+            "opkg install ${IPK_ZH}" \
+            '```' \
+            '' \
+            'Verify downloads against `SHA256SUMS.txt`.' > release-notes.md
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "luci-app-homepage ${TAG}" \
+              --notes-file release-notes.md \
+              --generate-notes
+          fi

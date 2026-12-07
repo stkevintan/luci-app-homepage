@@ -73,9 +73,10 @@ const methods = {
 				port: int(st.port || get('port', '8088')) || 8088,
 				active_dir: st.dir || '',
 				active: st.dir != null && stat(st.dir + '/index.html') != null,
-				bg_mode: get('bg_mode', 'bing'),
+				bg_mode: get('bg_mode', 'color'),
 				bg_upload: get('bg_upload', ''),
-				monaco_cdn: get('monaco_cdn', 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs'),
+				icon_cdn: get('icon_cdn', '0') == '1',
+				monaco_cdn: get('monaco_cdn', ''),
 				yaml_size: yamlStat ? yamlStat.size : 0,
 				bing: {
 					has_image: bingImg != null,
@@ -84,7 +85,7 @@ const methods = {
 					copyright: bingMeta.copyright || '',
 					copyrightlink: bingMeta.copyrightlink || '',
 					startdate: bingMeta.startdate || '',
-					mkt: bingMeta.mkt || get('bing_mkt', 'zh-CN'),
+					mkt: bingMeta.mkt || get('bing_mkt', 'en-US'),
 					resolution: bingMeta.resolution || get('bing_resolution', '1920x1080')
 				}
 			};

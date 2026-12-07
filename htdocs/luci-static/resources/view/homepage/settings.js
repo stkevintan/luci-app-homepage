@@ -73,7 +73,7 @@ return view.extend({
 		var m, s, o;
 
 		m = new form.Map('homepage', _('Homepage'),
-			_('Lightweight pure-static Homepage-style dashboard supporting subpath or dedicated port hosting, YAML editing with external Monaco Editor (textarea fallback), and local upload, external URL, or automatic Bing daily wallpapers.'));
+			_('Lightweight pure-static Homepage-style dashboard supporting subpath or dedicated port hosting, YAML editing (built-in textarea with optional external Monaco CDN), and offline solid-color, local upload, external URL, or optional Bing daily wallpapers.'));
 
 		/* Status banner */
 		var statusSection = m.section(form.NamedSection, 'main', 'homepage');
@@ -147,8 +147,8 @@ return view.extend({
 		o.placeholder = '8088';
 
 		o = s.taboption('hosting', form.Value, 'monaco_cdn', _('Monaco Editor CDN'),
-			_('External base URL to load Monaco Editor on the YAML Config page. Leave empty or if unreachable to automatically fall back to a plain textarea.'));
-		o.default = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
+			_('Optional external base URL to load Monaco Editor on the YAML Config page (disabled by default for offline use and to avoid loading third-party scripts in the LuCI admin context). Leave empty to use the built-in plain textarea.'));
+		o.default = '';
 		o.placeholder = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
 
 		/* Tab 2: Appearance */
@@ -165,6 +165,11 @@ return view.extend({
 			_('Used when a group sets "style: row" in YAML without specifying "columns".'));
 		['2', '3', '4', '5', '6'].forEach(function(n) { o.value(n, _('%s columns').format(n)); });
 		o.default = '4';
+
+		o = s.taboption('appearance', form.Flag, 'icon_cdn', _('Resolve Icon Shorthands via CDN'),
+			_('Allow the dashboard page to fetch shorthand icons (such as "openwrt" or "sh-fnos") from cdn.jsdelivr.net. When disabled (default), shorthands render as local colored monograms with zero external requests; uploaded /icons/* files, Emoji, and explicit URLs always work.'));
+		o.default = '0';
+		o.rmempty = false;
 
 		o = s.taboption('appearance', form.Flag, 'open_new_tab', _('Open Links in New Tab'));
 		o.default = '1';
@@ -191,20 +196,20 @@ return view.extend({
 
 		/* Tab 3: Background */
 		o = s.taboption('background', form.ListValue, 'bg_mode', _('Background Source'));
-		o.value('bing', _('Automatic Bing Daily Wallpaper (cached in RAM)'));
+		o.value('color', _('Solid Color'));
 		o.value('upload', _('Uploaded Local Wallpaper'));
 		o.value('url', _('External Image URL'));
-		o.value('color', _('Solid Color'));
-		o.default = 'bing';
+		o.value('bing', _('Automatic Bing Daily Wallpaper (cached in RAM)'));
+		o.default = 'color';
 
 		/* Bing options */
 		o = s.taboption('background', form.ListValue, 'bing_mkt', _('Bing Market'));
 		o.depends('bg_mode', 'bing');
-		o.value('zh-CN', 'China (zh-CN)');
 		o.value('en-US', 'United States (en-US)');
+		o.value('zh-CN', 'China (zh-CN)');
 		o.value('ja-JP', 'Japan (ja-JP)');
 		o.value('en-GB', 'United Kingdom (en-GB)');
-		o.default = 'zh-CN';
+		o.default = 'en-US';
 
 		o = s.taboption('background', form.ListValue, 'bing_resolution', _('Bing Resolution'));
 		o.depends('bg_mode', 'bing');
@@ -216,7 +221,7 @@ return view.extend({
 		o = s.taboption('background', form.Flag, 'bing_auto_update', _('Auto-Refresh Daily'),
 			_('Automatically refreshes /tmp/homepage/bing/bing.jpg daily at 06:15 via cron (stored in RAM, zero flash wear).'));
 		o.depends('bg_mode', 'bing');
-		o.default = '1';
+		o.default = '0';
 		o.rmempty = false;
 
 		o = s.taboption('background', form.DummyValue, '_bing_preview', _('Today\'s Bing Wallpaper'));
@@ -242,7 +247,7 @@ return view.extend({
 							btn.disabled = true;
 							var mktEl = document.querySelector('[id$=".bing_mkt"] select, select[id$=".bing_mkt"]');
 							var resEl = document.querySelector('[id$=".bing_resolution"] select, select[id$=".bing_resolution"]');
-							var mkt = (mktEl && mktEl.value) || 'zh-CN';
+							var mkt = (mktEl && mktEl.value) || 'en-US';
 							var res = (resEl && resEl.value) || '1920x1080';
 							return callRefreshBing(mkt, res).then(function(r) {
 								btn.disabled = false;

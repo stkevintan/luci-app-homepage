@@ -45,6 +45,9 @@ if [ ! -f /etc/config/homepage ] || [ "${FORCE_CONFIG:-0}" = "1" ]; then
 	chmod 644 /etc/config/homepage
 fi
 
+# Run uci-defaults migration (e.g. preserve icon_cdn on upgrades from older releases)
+sh "$ROOT_DIR/etc/uci-defaults/50-luci-app-homepage"
+
 if [ ! -f /etc/homepage/config.yaml ] || [ "${FORCE_CONFIG:-0}" = "1" ]; then
 	cp -f "$ROOT_DIR/etc/homepage/config.yaml" /etc/homepage/config.yaml
 	chmod 644 /etc/homepage/config.yaml

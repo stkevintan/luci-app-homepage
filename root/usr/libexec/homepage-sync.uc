@@ -1,4 +1,4 @@
-#!/usr/bin/env ucode
+#!/usr/bin/ucode
 'use strict';
 
 import { stat, lsdir, mkdir, unlink, chmod, symlink, rmdir, readfile, writefile } from 'fs';
@@ -96,7 +96,8 @@ function readConfig() {
 		search_provider: get('search_provider', 'google'),
 		search_url: get('search_url', ''),
 		layout_columns: int(get('layout_columns', '4')) || 4,
-		bg_mode: get('bg_mode', 'bing'),
+		icon_cdn: get('icon_cdn', '0') == '1',
+		bg_mode: get('bg_mode', 'color'),
 		bg_upload: get('bg_upload', ''),
 		bg_url: get('bg_url', ''),
 		bg_color: get('bg_color', '#0f172a'),
@@ -104,10 +105,10 @@ function readConfig() {
 		bg_brightness: int(get('bg_brightness', '65')) || 65,
 		bg_saturate: int(get('bg_saturate', '85')) || 85,
 		bg_opacity: int(get('bg_opacity', '65')) || 65,
-		bing_mkt: get('bing_mkt', 'zh-CN'),
+		bing_mkt: get('bing_mkt', 'en-US'),
 		bing_resolution: get('bing_resolution', '1920x1080'),
-		bing_auto_update: get('bing_auto_update', '1') == '1',
-		monaco_cdn: get('monaco_cdn', 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs')
+		bing_auto_update: get('bing_auto_update', '0') == '1',
+		monaco_cdn: get('monaco_cdn', '')
 	};
 }
 
@@ -125,6 +126,7 @@ function buildSettingsJson(cfg) {
 		search_provider: cfg.search_provider,
 		search_url: cfg.search_url,
 		layout_columns: cfg.layout_columns,
+		icon_cdn: cfg.icon_cdn,
 		bg_mode: cfg.bg_mode,
 		bg_upload: cfg.bg_upload,
 		bg_v: uploadStat ? uploadStat.mtime : 0,
