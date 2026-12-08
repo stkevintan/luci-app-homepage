@@ -155,7 +155,124 @@ function runAppWithSettings(settings) {
 	const rUrlUnsafe = await runAppWithSettings({ favicon_mode: 'url', favicon_url: 'javascript:alert(1)' });
 	assert.strictEqual(rUrlUnsafe.href, 'favicon.svg', 'unsafe javascript: URL must fall back to default favicon');
 
-	console.log(`All defaults, favicon & i18n checks passed (${pot.size} strings verified).`);
+	// 5. Verify LuCI editor.js CSS isolation, light/dark auto-theme detection, and Monaco options
+	const editorSrc = fs.readFileSync(
+		path.join(ROOT, 'htdocs', 'luci-static', 'resources', 'view', 'homepage', 'editor.js'),
+		'utf8'
+	);
+
+	async function runEditorView({ darkAttr, bodyBg, prefersDark, withMonaco }) {
+		const headChildren = [];
+		const definedThemes = {};
+		const setThemes = [];
+		let createdOpts = null;
+		let observerCb = null;
+
+		function makeEl(tag, attrs, children) {
+			const el = {
+				tag,
+				id: (attrs && attrs.id) || '',
+				style: {},
+				value: '',
+				textContent: '',
+				isConnected: true,
+				children: [],
+				appendChild(c) { this.children.push(c); return c; },
+				addEventListener() {}
+			};
+			if (Array.isArray(children)) el.children.push(...children);
+			return el;
+		}
+
+		let viewDef = null;
+		const docEl = {
+			darkAttr,
+			getAttribute(name) { return name === 'data-darkmode' ? this.darkAttr : null; }
+		};
+		const bodyEl = { tag: 'body' };
+		const monacoMock = withMonaco ? {
+			KeyMod: { CtrlCmd: 1 },
+			KeyCode: { KeyS: 2 },
+			MarkerSeverity: { Error: 8 },
+			editor: {
+				defineTheme(name, cfg) { definedThemes[name] = cfg; },
+				setTheme(name) { setThemes.push(name); },
+				setModelMarkers() {},
+				create(_el, opts) {
+					createdOpts = opts;
+					return {
+						getValue: () => opts.value,
+						setValue: () => {},
+						getModel: () => ({ getLineCount: () => 1, getLineMaxColumn: () => 1 }),
+						onDidChangeModelContent() {},
+						addCommand() {}
+					};
+				}
+			}
+		} : null;
+
+		const sandbox = {
+			_: (s) => Object.assign(new String(s), { format: (...a) => a.reduce((acc, v) => acc.replace(/%[sd]/, v), s) }),
+			E: makeEl,
+			view: { extend(def) { viewDef = def; return def; } },
+			rpc: { declare: () => () => Promise.resolve({}) },
+			ui: { addNotification() {} },
+			MutationObserver: function(cb) {
+				observerCb = cb;
+				this.observe = () => {};
+				this.disconnect = () => {};
+			},
+			window: {
+				location: { protocol: 'http:', host: '192.168.1.1', hostname: '192.168.1.1' },
+				monaco: monacoMock,
+				MiniYaml: { parse: () => ({}) },
+				getComputedStyle: (el) => ({ backgroundColor: el === bodyEl ? (bodyBg || 'rgba(0, 0, 0, 0)') : 'rgba(0, 0, 0, 0)' }),
+				matchMedia: () => ({ matches: Boolean(prefersDark), addEventListener() {}, removeEventListener() {} }),
+				setTimeout,
+				clearTimeout,
+				confirm: () => true
+			},
+			document: {
+				documentElement: docEl,
+				body: bodyEl,
+				head: { appendChild: (el) => headChildren.push(el) },
+				getElementById: (id) => headChildren.find((el) => el.id === id) || null,
+				createElement: (tag) => makeEl(tag)
+			},
+			Promise
+		};
+
+		vm.runInNewContext('(function(){\n' + editorSrc + '\n})();', sandbox);
+		const rootNode = viewDef.render([{ monaco_cdn: withMonaco ? 'https://cdn.example/vs' : '' }, { content: 'services: []\n' }]);
+		await new Promise((r) => setImmediate(() => setImmediate(r)));
+		const hostBox = rootNode.children.find((c) => c && c.id === 'hp-editor-host');
+		const textarea = hostBox.children.find((c) => c && c.id === 'hp-yaml-fallback');
+		return { headChildren, definedThemes, setThemes, createdOpts, hostBox, textarea, docEl, triggerMutation: () => observerCb && observerCb() };
+	}
+
+	const edLight = await runEditorView({ darkAttr: 'false', bodyBg: 'rgb(255, 255, 255)', prefersDark: true, withMonaco: true });
+	assert.strictEqual(edLight.headChildren.length, 1, 'should inject CSS isolation style once');
+	assert.match(edLight.headChildren[0].textContent, /#view #hp-editor-host div\[style\] > svg[\s\S]*background-color:\s*transparent\s*!important/);
+	assert.ok(edLight.definedThemes['homepage-light'], 'should define homepage-light theme');
+	assert.ok(edLight.definedThemes['homepage-dark'], 'should define homepage-dark theme');
+	assert.strictEqual(edLight.createdOpts.theme, 'homepage-light', 'light LuCI must use homepage-light');
+	assert.strictEqual(edLight.createdOpts.renderWhitespace, 'selection', 'renderWhitespace must be selection, not boundary');
+	assert.strictEqual(edLight.textarea.style.background, '#ffffff');
+
+	// Dynamically toggling LuCI dark mode updates Monaco and surface colors
+	edLight.docEl.darkAttr = 'true';
+	edLight.triggerMutation();
+	assert.strictEqual(edLight.setThemes[edLight.setThemes.length - 1], 'homepage-dark');
+	assert.strictEqual(edLight.textarea.style.background, '#161b22');
+
+	// Themes without data-darkmode fall back to computed body background luminance
+	const edArgonDark = await runEditorView({ darkAttr: null, bodyBg: 'rgb(30, 30, 30)', prefersDark: false, withMonaco: true });
+	assert.strictEqual(edArgonDark.createdOpts.theme, 'homepage-dark', 'dark computed body bg must use homepage-dark');
+
+	const edFallbackPrefers = await runEditorView({ darkAttr: null, bodyBg: 'rgba(0, 0, 0, 0)', prefersDark: true, withMonaco: false });
+	assert.strictEqual(edFallbackPrefers.hostBox.style.background, '#161b22', 'transparent body + dark prefers-color-scheme must use dark surface');
+
+	console.log(`All defaults, favicon, editor & i18n checks passed (${pot.size} strings verified).`);
 })().catch((err) => {
 	console.error(err);
 	process.exit(1);

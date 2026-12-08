@@ -131,6 +131,138 @@ function loadMonaco(cdnBase) {
 	});
 }
 
+function ensureEditorStyles() {
+	if (document.getElementById('hp-monaco-isolation'))
+		return;
+	var style = document.createElement('style');
+	style.id = 'hp-monaco-isolation';
+	style.textContent = [
+		'#view #hp-editor-host div[style] > svg,',
+		'#hp-editor-host .monaco-editor div[style] > svg,',
+		'#hp-editor-host .monaco-editor svg {',
+		'  background-color: transparent !important;',
+		'}',
+		'#hp-editor-host .monaco-editor textarea.inputarea,',
+		'#hp-editor-host .monaco-editor textarea.inputarea:focus {',
+		'  min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0;',
+		'  outline: 0; box-shadow: none; background: transparent;',
+		'}',
+		'#hp-editor-host .monaco-editor .monaco-inputbox input,',
+		'#hp-editor-host .monaco-editor .monaco-inputbox textarea,',
+		'#hp-editor-host .monaco-editor .monaco-inputbox input:focus,',
+		'#hp-editor-host .monaco-editor .monaco-inputbox textarea:focus {',
+		'  width: 100%; height: auto; min-width: 0; padding: 2px 4px; margin: 0;',
+		'  border: 0; border-radius: 0; outline: 0; box-shadow: none;',
+		'  background: transparent; color: inherit; line-height: inherit;',
+		'}',
+		'#hp-editor-host .monaco-editor ul,',
+		'#hp-editor-host .monaco-editor ol {',
+		'  margin: 0; padding: 0; list-style: none;',
+		'}',
+		'#hp-yaml-fallback:focus {',
+		'  box-shadow: none;',
+		'}'
+	].join('\n');
+	document.head.appendChild(style);
+}
+
+function parseRgbLuminance(colorStr) {
+	if (!colorStr || typeof colorStr !== 'string')
+		return null;
+	var m = colorStr.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+)%?)?\s*\)$/i);
+	if (!m)
+		return null;
+	if (m[4] !== undefined && parseFloat(m[4]) === 0)
+		return null;
+	return (0.299 * parseFloat(m[1]) + 0.587 * parseFloat(m[2]) + 0.114 * parseFloat(m[3])) / 255;
+}
+
+function detectLuciDarkMode() {
+	var root = document.documentElement;
+	if (root && root.getAttribute) {
+		var dm = root.getAttribute('data-darkmode');
+		if (dm === 'true') return true;
+		if (dm === 'false') return false;
+	}
+	if (typeof window.getComputedStyle === 'function') {
+		var targets = [document.body, root];
+		for (var i = 0; i < targets.length; i++) {
+			if (!targets[i]) continue;
+			var lum = parseRgbLuminance(window.getComputedStyle(targets[i]).backgroundColor);
+			if (lum !== null)
+				return lum < 0.5;
+		}
+	}
+	return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+
+function defineMonacoThemes(monaco) {
+	if (!monaco || !monaco.editor || typeof monaco.editor.defineTheme !== 'function')
+		return;
+
+	monaco.editor.defineTheme('homepage-light', {
+		base: 'vs',
+		inherit: true,
+		rules: [
+			{ token: 'comment', foreground: '6e7781', fontStyle: 'italic' },
+			{ token: 'type', foreground: '0550ae' },
+			{ token: 'string', foreground: '116329' },
+			{ token: 'number', foreground: '953800' },
+			{ token: 'keyword', foreground: '8250df' },
+			{ token: 'operators', foreground: '57606a' },
+			{ token: 'delimiter', foreground: '57606a' }
+		],
+		colors: {
+			'editor.background': '#ffffff',
+			'editor.foreground': '#24292f',
+			'editorGutter.background': '#f6f8fa',
+			'editorLineNumber.foreground': '#8c959f',
+			'editorLineNumber.activeForeground': '#24292f',
+			'editor.lineHighlightBackground': '#f6f8fa',
+			'editor.lineHighlightBorder': '#00000000',
+			'editor.selectionBackground': '#ddf4ff',
+			'editor.inactiveSelectionBackground': '#eaf5ff',
+			'editorIndentGuide.background': '#eaeef2',
+			'editorIndentGuide.activeBackground': '#afb8c1',
+			'editorIndentGuide.background1': '#eaeef2',
+			'editorIndentGuide.activeBackground1': '#afb8c1',
+			'editorWhitespace.foreground': '#cbd5e1',
+			'editorCursor.foreground': '#0969da'
+		}
+	});
+
+	monaco.editor.defineTheme('homepage-dark', {
+		base: 'vs-dark',
+		inherit: true,
+		rules: [
+			{ token: 'comment', foreground: '8b949e', fontStyle: 'italic' },
+			{ token: 'type', foreground: '7ee787' },
+			{ token: 'string', foreground: 'a5d6ff' },
+			{ token: 'number', foreground: 'ffa657' },
+			{ token: 'keyword', foreground: 'ff7b72' },
+			{ token: 'operators', foreground: '8b949e' },
+			{ token: 'delimiter', foreground: '8b949e' }
+		],
+		colors: {
+			'editor.background': '#161b22',
+			'editor.foreground': '#e6edf3',
+			'editorGutter.background': '#161b22',
+			'editorLineNumber.foreground': '#6e7681',
+			'editorLineNumber.activeForeground': '#e6edf3',
+			'editor.lineHighlightBackground': '#1f2630',
+			'editor.lineHighlightBorder': '#00000000',
+			'editor.selectionBackground': '#264f78',
+			'editor.inactiveSelectionBackground': '#1d3552',
+			'editorIndentGuide.background': '#2b313a',
+			'editorIndentGuide.activeBackground': '#57606a',
+			'editorIndentGuide.background1': '#2b313a',
+			'editorIndentGuide.activeBackground1': '#57606a',
+			'editorWhitespace.foreground': '#484f58',
+			'editorCursor.foreground': '#58a6ff'
+		}
+	});
+}
+
 function summarizeYaml(doc) {
 	var svcCount = 0, bmCount = 0;
 	function countGroups(list) {
@@ -176,6 +308,7 @@ return view.extend({
 		var saveBtn = null;
 
 		var cdn = (st.monaco_cdn !== undefined) ? st.monaco_cdn : '';
+		ensureEditorStyles();
 
 		var modeBadge = E('span', {
 			style: 'display:inline-block;padding:2px 8px;border-radius:999px;background:#475569;color:#fff;font-size:12px;'
@@ -187,16 +320,67 @@ return view.extend({
 
 		var hostBox = E('div', {
 			id: 'hp-editor-host',
-			style: 'width:100%;height:560px;border:1px solid rgba(128,128,128,.35);border-radius:8px;overflow:hidden;position:relative;background:#1e1e1e;'
+			style: 'width:100%;height:560px;border:1px solid rgba(128,128,128,.35);border-radius:8px;overflow:hidden;position:relative;'
 		});
 
 		textareaEl = E('textarea', {
 			id: 'hp-yaml-fallback',
 			spellcheck: 'false',
-			style: 'width:100%;height:100%;box-sizing:border-box;padding:12px 14px;border:0;outline:0;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;tab-size:2;background:#1e1e1e;color:#e2e8f0;'
+			style: 'width:100%;height:100%;box-sizing:border-box;padding:12px 14px;border:0;outline:0;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;tab-size:2;'
 		});
 		textareaEl.value = initialContent;
 		hostBox.appendChild(textareaEl);
+
+		function applyEditorTheme() {
+			var dark = detectLuciDarkMode();
+			hostBox.style.background = dark ? '#161b22' : '#ffffff';
+			hostBox.style.borderColor = dark ? 'rgba(148,163,184,.28)' : 'rgba(15,23,42,.16)';
+			textareaEl.style.background = dark ? '#161b22' : '#ffffff';
+			textareaEl.style.color = dark ? '#e6edf3' : '#24292f';
+			if (monacoEditor && window.monaco && window.monaco.editor) {
+				window.monaco.editor.setTheme(dark ? 'homepage-dark' : 'homepage-light');
+			}
+			return dark;
+		}
+
+		applyEditorTheme();
+
+		var wasConnected = Boolean(hostBox.isConnected);
+		function isHostDetached() {
+			if (hostBox.isConnected) {
+				wasConnected = true;
+				return false;
+			}
+			return wasConnected && hostBox.isConnected === false;
+		}
+
+		if (typeof MutationObserver === 'function' && document.documentElement) {
+			var themeObserver = new MutationObserver(function() {
+				if (isHostDetached()) {
+					themeObserver.disconnect();
+					return;
+				}
+				applyEditorTheme();
+			});
+			themeObserver.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ['data-darkmode', 'class']
+			});
+		}
+
+		if (window.matchMedia) {
+			var mql = window.matchMedia('(prefers-color-scheme: dark)');
+			var onSchemeChange = function() {
+				if (isHostDetached()) {
+					if (mql.removeEventListener) mql.removeEventListener('change', onSchemeChange);
+					else if (mql.removeListener) mql.removeListener(onSchemeChange);
+					return;
+				}
+				applyEditorTheme();
+			};
+			if (mql.addEventListener) mql.addEventListener('change', onSchemeChange);
+			else if (mql.addListener) mql.addListener(onSchemeChange);
+		}
 
 		function getValue() {
 			return monacoEditor ? monacoEditor.getValue() : textareaEl.value;
@@ -340,19 +524,29 @@ return view.extend({
 				var monacoDiv = E('div', { style: 'width:100%;height:100%;' });
 				hostBox.appendChild(monacoDiv);
 
+				defineMonacoThemes(monaco);
+				var dark = detectLuciDarkMode();
+
 				monacoEditor = monaco.editor.create(monacoDiv, {
 					value: curVal,
 					language: 'yaml',
-					theme: 'vs-dark',
+					theme: dark ? 'homepage-dark' : 'homepage-light',
 					automaticLayout: true,
 					tabSize: 2,
 					insertSpaces: true,
 					minimap: { enabled: false },
 					fontSize: 13,
+					lineHeight: 20,
+					padding: { top: 10, bottom: 10 },
 					lineNumbers: 'on',
 					wordWrap: 'on',
 					scrollBeyondLastLine: false,
-					renderWhitespace: 'boundary'
+					smoothScrolling: true,
+					renderWhitespace: 'selection',
+					guides: {
+						indentation: true,
+						highlightActiveIndentation: true
+					}
 				});
 
 				monacoEditor.onDidChangeModelContent(function() {
@@ -365,6 +559,7 @@ return view.extend({
 
 				modeBadge.style.background = '#2563eb';
 				modeBadge.textContent = 'Monaco Editor';
+				applyEditorTheme();
 				validateNow();
 			}).catch(function() {
 				modeBadge.style.background = '#d97706';
