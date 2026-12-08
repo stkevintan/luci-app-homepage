@@ -62,13 +62,15 @@ return view.extend({
 		return Promise.all([
 			uci.load('homepage'),
 			callStatus().catch(function() { return {}; }),
-			callListAssets('bg').catch(function() { return { files: [] }; })
+			callListAssets('bg').catch(function() { return { files: [] }; }),
+			callListAssets('icons').catch(function() { return { files: [] }; })
 		]);
 	},
 
 	render: function(data) {
 		var st = data[1] || {};
 		var bgFiles = (data[2] && data[2].files) || [];
+		var iconFiles = (data[3] && data[3].files) || [];
 		var url = buildAccessUrl(st);
 		var m, s, o;
 
@@ -154,6 +156,113 @@ return view.extend({
 		/* Tab 2: Appearance */
 		o = s.taboption('appearance', form.Value, 'title', _('Page Title'));
 		o.default = 'HomeLab';
+
+		o = s.taboption('appearance', form.ListValue, 'favicon_mode', _('Favicon Source'),
+			_('Browser tab icon for the dashboard. Uses the built-in offline SVG icon by default.'));
+		o.value('default', _('Built-in Default'));
+		o.value('upload', _('Uploaded Custom Icon'));
+		o.value('url', _('External Icon URL'));
+		o.default = 'default';
+
+		o = s.taboption('appearance', form.DummyValue, '_favicon_preview', _('Current Favicon'));
+		o.rawhtml = true;
+		o.cfgvalue = function() {
+			var defaultSrc = '/luci-static/resources/homepage/favicon.svg';
+			var previewSrc = defaultSrc;
+			var label = _('Built-in Default');
+			if (st.favicon_mode === 'upload' && st.favicon_upload) {
+				var matched = iconFiles.filter(function(f) { return f.name === st.favicon_upload; })[0];
+				if (matched) {
+					previewSrc = matched.url;
+					label = matched.name;
+				}
+			} else if (st.favicon_mode === 'url' && st.favicon_url) {
+				var rawFav = String(st.favicon_url).trim();
+				if (/^(https?:\/\/|\/(?!\/)|data:image\/)/i.test(rawFav)) {
+					previewSrc = rawFav;
+					label = rawFav;
+				}
+			}
+			var img = E('img', {
+				src: previewSrc,
+				alt: 'favicon',
+				referrerpolicy: 'no-referrer',
+				style: 'width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid rgba(128,128,128,.3);background:rgba(128,128,128,.1);padding:3px;flex:none;'
+			});
+			img.addEventListener('error', function() {
+				if (img.getAttribute('src') !== defaultSrc) img.setAttribute('src', defaultSrc);
+			});
+			return E('div', { style: 'display:flex;align-items:center;gap:10px;' }, [
+				img,
+				E('span', { style: 'font-size:12px;opacity:.85;word-break:break-all;' }, label)
+			]);
+		};
+
+		o = s.taboption('appearance', form.ListValue, 'favicon_upload', _('Uploaded Favicon'),
+			_('Select an uploaded icon from /etc/homepage/assets/icons/ or upload one below.'));
+		o.depends('favicon_mode', 'upload');
+		o.value('', _('-- Select --'));
+		iconFiles.forEach(function(f) {
+			o.value(f.name, f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)');
+		});
+
+		o = s.taboption('appearance', form.DummyValue, '_quick_favicon_upload', _('Quick Upload Favicon'));
+		o.depends('favicon_mode', 'upload');
+		o.rawhtml = true;
+		o.cfgvalue = function() {
+			var input = E('input', {
+				type: 'file',
+				accept: '.svg,.png,.ico,.webp,.gif,.jpg,.jpeg',
+				style: 'display:none;'
+			});
+			var statusSpan = E('span', { style: 'margin-left:10px;font-size:12px;opacity:.8;' }, '');
+			input.addEventListener('change', function() {
+				var file = input.files && input.files[0];
+				if (!file) return;
+				if (file.size > 5 * 1024 * 1024) {
+					ui.addNotification(null, E('p', {}, _('Image must be 5 MB or smaller (under 500 KB is recommended to save router flash).')), 'error');
+					return;
+				}
+				statusSpan.textContent = _('Uploading...');
+				var fd = new FormData();
+				fd.append('sessionid', rpc.getSessionID());
+				fd.append('filename', '/tmp/homepage_upload.tmp');
+				fd.append('filedata', file);
+				request.post(L.env.cgi_base + '/cgi-upload', fd, { timeout: 0 }).then(function(res) {
+					if (!res.ok) throw new Error('HTTP ' + res.status);
+					return callImportUpload('icons', file.name, true);
+				}).then(function(r) {
+					if (!r || !r.ok) throw new Error((r && r.error) || _('Import failed'));
+					statusSpan.textContent = _('Uploaded and set as favicon: %s').format(r.name);
+					ui.addNotification(null, E('p', {}, _('Favicon uploaded. Reloading list...')), 'info');
+					window.setTimeout(function() { window.location.reload(); }, 600);
+				}).catch(function(err) {
+					statusSpan.textContent = '';
+					ui.addNotification(null, E('p', {}, _('Upload failed: %s').format(err.message || err)), 'error');
+				});
+			});
+			return E('div', {}, [
+				input,
+				E('button', {
+					type: 'button',
+					class: 'btn cbi-button cbi-button-add',
+					click: function() { input.value = ''; input.click(); }
+				}, _('Upload Icon (SVG/PNG/ICO)')),
+				statusSpan
+			]);
+		};
+
+		o = s.taboption('appearance', form.Value, 'favicon_url', _('External Favicon URL'),
+			_('Direct https://, http://, /path, or data:image/ URL for the browser tab icon.'));
+		o.depends('favicon_mode', 'url');
+		o.placeholder = 'https://example.com/favicon.svg';
+		o.validate = function(section_id, value) {
+			var v = String(value || '').trim();
+			if (!v) return true;
+			if (!/^(https?:\/\/|\/(?!\/)|data:image\/)/i.test(v))
+				return _('URL must start with https://, http://, /, or data:image/');
+			return true;
+		};
 
 		o = s.taboption('appearance', form.ListValue, 'theme', _('Default Theme'));
 		o.value('dark', _('Dark'));

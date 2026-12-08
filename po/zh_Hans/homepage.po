@@ -81,6 +81,12 @@ msgstr "Bing 分辨率"
 msgid "Bing daily wallpaper updated."
 msgstr "Bing 今日壁纸已更新。"
 
+msgid "Browser tab icon for the dashboard. Uses the built-in offline SVG icon by default."
+msgstr "导航页浏览器标签图标，默认使用内置离线 SVG 图标。"
+
+msgid "Built-in Default"
+msgstr "内置默认图标"
+
 msgid "Configuration"
 msgstr "配置选项"
 
@@ -89,6 +95,9 @@ msgstr "已复制：%s"
 
 msgid "Copy Path"
 msgstr "复制路径"
+
+msgid "Current Favicon"
+msgstr "当前 Favicon"
 
 msgid "Current Wallpaper"
 msgstr "当前壁纸"
@@ -135,11 +144,20 @@ msgstr "确定删除图标 \"%s\"？"
 msgid "Delete wallpaper \"%s\"?"
 msgstr "确定删除壁纸 \"%s\"？"
 
+msgid "Direct https://, http://, /path, or data:image/ URL for the browser tab icon."
+msgstr "支持 https://、http://、站内 /path 或 data:image/ 格式的图标地址。"
+
 msgid "Disabled"
 msgstr "未启用"
 
 msgid "Enable Homepage"
 msgstr "启用 Homepage"
+
+msgid "External Favicon URL"
+msgstr "外部 Favicon 链接"
+
+msgid "External Icon URL"
+msgstr "外部图标链接"
 
 msgid "External Image URL"
 msgstr "外部壁纸链接"
@@ -147,11 +165,23 @@ msgstr "外部壁纸链接"
 msgid "Failed to fetch Bing wallpaper: %s"
 msgstr "拉取 Bing 壁纸失败：%s"
 
+msgid "Failed to set favicon: %s"
+msgstr "设置 Favicon 失败：%s"
+
 msgid "Failed to set wallpaper: %s"
 msgstr "设置壁纸失败：%s"
 
 msgid "Failed to switch background: %s"
 msgstr "切换背景失败：%s"
+
+msgid "Favicon"
+msgstr "Favicon"
+
+msgid "Favicon Source"
+msgstr "Favicon 来源"
+
+msgid "Favicon uploaded. Reloading list..."
+msgstr "Favicon 上传成功，正在刷新列表…"
 
 msgid "Fetch Bing Wallpaper Now"
 msgstr "立即拉取今日 Bing 壁纸"
@@ -246,6 +276,9 @@ msgstr "纯文本模式（Monaco 加载失败）"
 msgid "Quick Upload"
 msgstr "快速上传壁纸"
 
+msgid "Quick Upload Favicon"
+msgstr "快速上传 Favicon"
+
 msgid "Refresh Bing Now"
 msgstr "立即刷新 Bing 壁纸"
 
@@ -278,6 +311,12 @@ msgstr "配置已保存（%d 字节），刷新导航页即可生效。"
 
 msgid "Search Engine"
 msgstr "搜索引擎"
+
+msgid "Select an uploaded icon from /etc/homepage/assets/icons/ or upload one below."
+msgstr "从 /etc/homepage/assets/icons/ 选择已上传图标，或在下方直接上传。"
+
+msgid "Set as Favicon"
+msgstr "设为 Favicon"
 
 msgid "Set as Wallpaper"
 msgstr "设为壁纸"
@@ -321,6 +360,9 @@ msgstr "输入关键词实时过滤服务/书签，按回车使用搜索引擎�
 msgid "URL:"
 msgstr "访问地址："
 
+msgid "URL must start with https://, http://, /, or data:image/"
+msgstr "地址必须以 https://、http://、/ 或 data:image/ 开头"
+
 msgid "Unknown error"
 msgstr "未知错误"
 
@@ -342,6 +384,12 @@ msgstr "上传失败 (HTTP %d)"
 msgid "Upload failed: %s"
 msgstr "上传失败：%s"
 
+msgid "Uploaded Custom Icon"
+msgstr "本地上传图标"
+
+msgid "Uploaded Favicon"
+msgstr "已上传 Favicon"
+
 msgid "Uploaded Local Wallpaper"
 msgstr "本地上传壁纸"
 
@@ -350,6 +398,9 @@ msgstr "已上传壁纸"
 
 msgid "Uploaded and activated: %s"
 msgstr "已上传并设为当前壁纸：%s"
+
+msgid "Uploaded and set as favicon: %s"
+msgstr "已上传并设为当前 Favicon：%s"
 
 msgid "Uploaded wallpapers and icons are stored in /etc/homepage/assets/ (keep images under 500 KB to conserve router flash). Bing wallpapers are cached in /tmp RAM."
 msgstr "壁纸与图标保存在 /etc/homepage/assets/（建议单图控制在 500 KB 内以节省路由闪存）；Bing 壁纸保存在 /tmp 内存中。"

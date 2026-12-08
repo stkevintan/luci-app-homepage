@@ -79,6 +79,12 @@ msgstr ""
 msgid "Bing daily wallpaper updated."
 msgstr ""
 
+msgid "Browser tab icon for the dashboard. Uses the built-in offline SVG icon by default."
+msgstr ""
+
+msgid "Built-in Default"
+msgstr ""
+
 msgid "Configuration"
 msgstr ""
 
@@ -86,6 +92,9 @@ msgid "Copied: %s"
 msgstr ""
 
 msgid "Copy Path"
+msgstr ""
+
+msgid "Current Favicon"
 msgstr ""
 
 msgid "Current Wallpaper"
@@ -133,10 +142,19 @@ msgstr ""
 msgid "Delete wallpaper \"%s\"?"
 msgstr ""
 
+msgid "Direct https://, http://, /path, or data:image/ URL for the browser tab icon."
+msgstr ""
+
 msgid "Disabled"
 msgstr ""
 
 msgid "Enable Homepage"
+msgstr ""
+
+msgid "External Favicon URL"
+msgstr ""
+
+msgid "External Icon URL"
 msgstr ""
 
 msgid "External Image URL"
@@ -145,10 +163,22 @@ msgstr ""
 msgid "Failed to fetch Bing wallpaper: %s"
 msgstr ""
 
+msgid "Failed to set favicon: %s"
+msgstr ""
+
 msgid "Failed to set wallpaper: %s"
 msgstr ""
 
 msgid "Failed to switch background: %s"
+msgstr ""
+
+msgid "Favicon"
+msgstr ""
+
+msgid "Favicon Source"
+msgstr ""
+
+msgid "Favicon uploaded. Reloading list..."
 msgstr ""
 
 msgid "Fetch Bing Wallpaper Now"
@@ -244,6 +274,9 @@ msgstr ""
 msgid "Quick Upload"
 msgstr ""
 
+msgid "Quick Upload Favicon"
+msgstr ""
+
 msgid "Refresh Bing Now"
 msgstr ""
 
@@ -275,6 +308,12 @@ msgid "Saved (%d bytes). Reload the dashboard page to view changes."
 msgstr ""
 
 msgid "Search Engine"
+msgstr ""
+
+msgid "Select an uploaded icon from /etc/homepage/assets/icons/ or upload one below."
+msgstr ""
+
+msgid "Set as Favicon"
 msgstr ""
 
 msgid "Set as Wallpaper"
@@ -319,6 +358,9 @@ msgstr ""
 msgid "URL:"
 msgstr ""
 
+msgid "URL must start with https://, http://, /, or data:image/"
+msgstr ""
+
 msgid "Unknown error"
 msgstr ""
 
@@ -340,6 +382,12 @@ msgstr ""
 msgid "Upload failed: %s"
 msgstr ""
 
+msgid "Uploaded Custom Icon"
+msgstr ""
+
+msgid "Uploaded Favicon"
+msgstr ""
+
 msgid "Uploaded Local Wallpaper"
 msgstr ""
 
@@ -347,6 +395,9 @@ msgid "Uploaded Wallpaper"
 msgstr ""
 
 msgid "Uploaded and activated: %s"
+msgstr ""
+
+msgid "Uploaded and set as favicon: %s"
 msgstr ""
 
 msgid "Uploaded wallpapers and icons are stored in /etc/homepage/assets/ (keep images under 500 KB to conserve router flash). Bing wallpapers are cached in /tmp RAM."
