@@ -187,6 +187,57 @@
     document.documentElement.setAttribute('data-theme', mode === 'light' ? 'light' : 'dark');
   }
 
+  var FAVICON_MIME = {
+    svg: 'image/svg+xml',
+    png: 'image/png',
+    ico: 'image/x-icon',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg'
+  };
+
+  function resolveFavicon(s) {
+    if (s.favicon_mode === 'upload' && s.favicon_upload && s.favicon_local !== false) {
+      return 'assets/icons/' + encodeURIComponent(s.favicon_upload) + (s.favicon_v ? ('?v=' + encodeURIComponent(s.favicon_v)) : '');
+    }
+    if (s.favicon_mode === 'url' && s.favicon_url) {
+      var raw = String(s.favicon_url).trim();
+      if (/^(https?:\/\/|\/(?!\/)|data:image\/)/i.test(raw)) {
+        return raw;
+      }
+    }
+    return 'favicon.svg';
+  }
+
+  function guessFaviconType(href) {
+    var dm = String(href || '').match(/^data:(image\/[A-Za-z0-9.+-]+)[;,]/i);
+    if (dm) return dm[1].toLowerCase();
+    var clean = String(href || '').split(/[?#]/)[0];
+    var m = clean.match(/\.([A-Za-z0-9]+)$/);
+    return m ? (FAVICON_MIME[m[1].toLowerCase()] || '') : '';
+  }
+
+  function applyFavicon(s) {
+    var href = resolveFavicon(s);
+    var mime = guessFaviconType(href);
+    var link = document.getElementById('site-favicon') || document.querySelector('link[rel~="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.id = 'site-favicon';
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    if (mime) {
+      link.setAttribute('type', mime);
+    } else {
+      link.removeAttribute('type');
+    }
+    if (link.getAttribute('href') !== href) {
+      link.setAttribute('href', href);
+    }
+  }
+
   function applySettings(s) {
     var root = document.documentElement.style;
     var title = s.title || 'HomeLab';
@@ -194,6 +245,7 @@
     var titleEl = document.getElementById('site-title');
     if (titleEl) titleEl.textContent = title;
 
+    applyFavicon(s);
     applyTheme(s.theme);
 
     root.setProperty('--bg-color', s.bg_color || '#0f172a');

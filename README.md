@@ -73,9 +73,9 @@ sh /path/to/uninstall.sh
 
 After installation, open **LuCI → Services → Homepage**:
 
-- **Settings**: Choose `Subpath` or `Dedicated Port`, customize title/theme/search bar, pick background source (Bing / Upload / URL / Solid Color), and tune blur/brightness/visibility.
+- **Settings**: Choose `Subpath` or `Dedicated Port`, customize title/favicon/theme/search bar, pick background source (Bing / Upload / URL / Solid Color), and tune blur/brightness/visibility.
 - **YAML Config**: Edit `/etc/homepage/config.yaml` directly in Monaco Editor (or fallback textarea).
-- **Wallpapers & Icons**: Upload/delete local wallpapers and custom SVG/PNG/ICO icons, or refresh the cached Bing daily wallpaper.
+- **Wallpapers & Icons**: Upload/delete local wallpapers and custom SVG/PNG/ICO icons (including one-click Set as Favicon), or refresh the cached Bing daily wallpaper.
 
 ### Example `config.yaml`
 

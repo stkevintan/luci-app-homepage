@@ -47,6 +47,7 @@ REQUIRED_FILES=(
 	"usr/share/rpcd/acl.d/luci-app-homepage.json"
 	"usr/share/luci/menu.d/luci-app-homepage.json"
 	"usr/share/homepage/www/index.html"
+	"usr/share/homepage/www/favicon.svg"
 	"usr/share/homepage/www/app.js"
 	"usr/share/homepage/www/app.css"
 	"usr/share/homepage/www/yaml.js"

@@ -204,8 +204,31 @@ return view.extend({
 		} else {
 			iconList.forEach(function(f) {
 				var yamlRef = '/icons/' + f.name;
+				var isFavicon = (st.favicon_mode === 'upload' && st.favicon_upload === f.name);
+				var favBtnAttrs = {
+					type: 'button',
+					class: 'btn cbi-button cbi-button-action',
+					click: function(ev) {
+						var b = ev.currentTarget;
+						b.disabled = true;
+						uci.set('homepage', 'main', 'favicon_mode', 'upload');
+						uci.set('homepage', 'main', 'favicon_upload', f.name);
+						uci.save().then(function() {
+							return uci.apply();
+						}).then(function() {
+							return callApply();
+						}).then(function() {
+							window.location.reload();
+						}).catch(function(err) {
+							b.disabled = false;
+							ui.addNotification(null, E('p', {}, _('Failed to set favicon: %s').format(err.message || err)), 'error');
+						});
+					}
+				};
+				if (isFavicon) favBtnAttrs.disabled = '';
+
 				iconGrid.appendChild(E('div', {
-					style: 'border:1px solid rgba(128,128,128,.3);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;'
+					style: 'border:1px solid ' + (isFavicon ? '#10b981' : 'rgba(128,128,128,.3)') + ';border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;'
 				}, [
 					E('div', { style: 'display:flex;align-items:center;gap:10px;' }, [
 						E('img', {
@@ -214,12 +237,15 @@ return view.extend({
 							style: 'width:34px;height:34px;object-fit:contain;border-radius:6px;background:rgba(128,128,128,.12);padding:3px;flex:none;'
 						}),
 						E('div', { style: 'min-width:0;flex:1;' }, [
-							E('div', { style: 'font-size:13px;font-weight:600;word-break:break-all;' }, f.name),
+							E('div', { style: 'font-size:13px;font-weight:600;word-break:break-all;' }, [
+								f.name,
+								isFavicon ? E('span', { style: 'margin-left:6px;padding:1px 6px;border-radius:4px;background:#10b981;color:#fff;font-size:11px;' }, _('Favicon')) : ''
+							]),
 							E('div', { style: 'font-size:11px;opacity:.7;' }, fmtSize(f.size))
 						])
 					]),
 					E('code', { style: 'font-size:11px;word-break:break-all;' }, yamlRef),
-					E('div', { style: 'display:flex;gap:6px;' }, [
+					E('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
 						E('button', {
 							type: 'button',
 							class: 'btn cbi-button',
@@ -229,6 +255,7 @@ return view.extend({
 								});
 							}
 						}, _('Copy Path')),
+						E('button', favBtnAttrs, isFavicon ? _('Current Favicon') : _('Set as Favicon')),
 						E('button', {
 							type: 'button',
 							class: 'btn cbi-button cbi-button-remove',

@@ -75,6 +75,9 @@ const methods = {
 				active: st.dir != null && stat(st.dir + '/index.html') != null,
 				bg_mode: get('bg_mode', 'color'),
 				bg_upload: get('bg_upload', ''),
+				favicon_mode: get('favicon_mode', 'default'),
+				favicon_upload: get('favicon_upload', ''),
+				favicon_url: get('favicon_url', ''),
 				icon_cdn: get('icon_cdn', '0') == '1',
 				monaco_cdn: get('monaco_cdn', ''),
 				yaml_size: yamlStat ? yamlStat.size : 0,
@@ -195,12 +198,18 @@ const methods = {
 				return { ok: false, error: 'Failed to save asset (check free flash space)' };
 			chmod(dst, 0o644);
 
-			if (kind == 'bg' && req.args.set_active) {
+			if (req.args.set_active) {
 				let c = uci.cursor();
 				c.load('homepage');
-				c.set('homepage', 'main', 'bg_mode', 'upload');
-				c.set('homepage', 'main', 'bg_upload', safeName);
-				c.commit('homepage');
+				if (kind == 'bg') {
+					c.set('homepage', 'main', 'bg_mode', 'upload');
+					c.set('homepage', 'main', 'bg_upload', safeName);
+					c.commit('homepage');
+				} else if (kind == 'icons') {
+					c.set('homepage', 'main', 'favicon_mode', 'upload');
+					c.set('homepage', 'main', 'favicon_upload', safeName);
+					c.commit('homepage');
+				}
 			}
 
 			system(['/usr/libexec/homepage-sync.uc', 'sync']);
@@ -234,6 +243,13 @@ const methods = {
 				c.load('homepage');
 				if (c.get('homepage', 'main', 'bg_upload') == safeName) {
 					c.set('homepage', 'main', 'bg_upload', '');
+					c.commit('homepage');
+				}
+			} else if (kind == 'icons') {
+				let c = uci.cursor();
+				c.load('homepage');
+				if (c.get('homepage', 'main', 'favicon_upload') == safeName) {
+					c.set('homepage', 'main', 'favicon_upload', '');
 					c.commit('homepage');
 				}
 			}

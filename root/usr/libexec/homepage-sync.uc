@@ -90,6 +90,9 @@ function readConfig() {
 		subpath: sanitizeSubpath(get('subpath', 'home')),
 		port: int(get('port', '8088')) || 8088,
 		title: get('title', 'HomeLab'),
+		favicon_mode: get('favicon_mode', 'default'),
+		favicon_upload: get('favicon_upload', ''),
+		favicon_url: get('favicon_url', ''),
 		theme: get('theme', 'dark'),
 		open_new_tab: get('open_new_tab', '1') == '1',
 		search_enabled: get('search_enabled', '1') == '1',
@@ -116,9 +119,15 @@ function buildSettingsJson(cfg) {
 	let bingMeta = readJsonFile(BING_DIR + '/meta.json') || {};
 	let bingImg = stat(BING_DIR + '/bing.jpg');
 	let uploadStat = cfg.bg_upload ? stat(ASSETS_DIR + '/bg/' + cfg.bg_upload) : null;
+	let favStat = cfg.favicon_upload ? stat(ASSETS_DIR + '/icons/' + cfg.favicon_upload) : null;
 
 	return {
 		title: cfg.title,
+		favicon_mode: cfg.favicon_mode,
+		favicon_upload: cfg.favicon_upload,
+		favicon_local: favStat != null,
+		favicon_v: favStat ? favStat.mtime : 0,
+		favicon_url: cfg.favicon_url,
 		theme: cfg.theme,
 		host_mode: cfg.host_mode,
 		open_new_tab: cfg.open_new_tab,
@@ -163,6 +172,7 @@ function doSync() {
 	linkFile(ASSETS_DIR, LUCI_RES + '/assets');
 	linkFile(BING_DIR, LUCI_RES + '/bing');
 	linkFile(STATIC_DIR + '/yaml.js', LUCI_RES + '/yaml.js');
+	linkFile(STATIC_DIR + '/favicon.svg', LUCI_RES + '/favicon.svg');
 
 	let cfg = readConfig();
 	let prev = readJsonFile(STATE_FILE);
@@ -181,7 +191,7 @@ function doSync() {
 	ensureDir(targetDir);
 	writeFile644(targetDir + '/' + MARKER, 'luci-app-homepage\n');
 
-	for (let f in ['index.html', 'app.css', 'app.js', 'yaml.js']) {
+	for (let f in ['index.html', 'app.css', 'app.js', 'yaml.js', 'favicon.svg']) {
 		linkFile(STATIC_DIR + '/' + f, targetDir + '/' + f);
 	}
 	linkFile(CONFIG_DIR + '/config.yaml', targetDir + '/config.yaml');
