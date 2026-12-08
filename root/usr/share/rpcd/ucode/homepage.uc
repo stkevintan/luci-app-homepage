@@ -52,6 +52,80 @@ function ensureDir(path) {
 	}
 }
 
+function buildRenamedFilename(oldName, rawNewName) {
+	let oldDot = rindex(oldName, '.');
+	if (oldDot <= 0)
+		return { ok: false, error: 'Invalid original file name' };
+	let oldExt = lc(substr(oldName, oldDot + 1));
+	if (!ALLOWED_EXTS[oldExt])
+		return { ok: false, error: 'Unsupported file extension' };
+	if (type(rawNewName) != 'string')
+		return { ok: false, error: 'Invalid file name' };
+
+	let s = trim(rawNewName);
+	if (!length(s))
+		return { ok: false, error: 'File name cannot be empty' };
+	if (index(s, '/') >= 0 || index(s, '\\') >= 0)
+		return { ok: false, error: 'File name must not contain path separators' };
+
+	let suffix = '.' + oldExt;
+	let stem = s;
+	if (length(s) > length(suffix) && lc(substr(s, length(s) - length(suffix))) == suffix) {
+		stem = substr(s, 0, length(s) - length(suffix));
+	} else {
+		let dot = rindex(s, '.');
+		if (dot > 0) {
+			let maybeExt = lc(substr(s, dot + 1));
+			if (ALLOWED_EXTS[maybeExt] && maybeExt != oldExt)
+				return { ok: false, error: 'File extension must remain .' + oldExt };
+		}
+	}
+
+	if (!length(stem) || substr(stem, 0, 1) == '.' || substr(stem, length(stem) - 1, 1) == '.' || index(stem, '..') >= 0)
+		return { ok: false, error: 'Invalid file name' };
+	if (!match(stem, /^[A-Za-z0-9._-]+$/))
+		return { ok: false, error: 'Use only letters, numbers, dots, hyphens, and underscores' };
+
+	let finalName = stem + '.' + oldExt;
+	if (length(finalName) > 96 || sanitizeFilename(finalName) != finalName)
+		return { ok: false, error: 'Invalid file name (max 96 characters)' };
+
+	return { ok: true, name: finalName };
+}
+
+function replaceYamlIconRefs(content, oldName, newName) {
+	let needle = '/icons/' + oldName;
+	let replacement = '/icons/' + newName;
+	let parts = split(content, needle);
+	if (length(parts) <= 1)
+		return { content: content, count: 0 };
+
+	let out = parts[0];
+	let count = 0;
+	let lastIdx = length(parts) - 1;
+
+	for (let i = 0; i < lastIdx; i++) {
+		let left = parts[i];
+		let right = parts[i + 1];
+		let prev = length(left) > 0
+			? substr(left, length(left) - 1, 1)
+			: (i == 0 ? '' : substr(needle, length(needle) - 1, 1));
+		let next = length(right) > 0
+			? substr(right, 0, 1)
+			: (i + 1 == lastIdx ? '' : '/');
+		let prevOk = (prev == '' || index(" \t\r\n'\":", prev) >= 0);
+		let nextOk = (next == '' || index(" \t\r\n'\",}]#?", next) >= 0);
+		if (prevOk && nextOk) {
+			out += replacement + right;
+			count++;
+		} else {
+			out += needle + right;
+		}
+	}
+
+	return { content: out, count: count };
+}
+
 const methods = {
 	status: {
 		call: function() {
@@ -220,6 +294,91 @@ const methods = {
 				size: dstStat ? dstStat.size : length(data),
 				url: '/luci-static/resources/homepage/assets/' + kind + '/' + safeName + '?v=' + (dstStat ? dstStat.mtime : 0)
 			};
+		}
+	},
+
+	rename_asset: {
+		args: { kind: 'string', old_name: 'string', new_name: 'string', update_yaml: true },
+		call: function(req) {
+			let kind = validKind(req.args.kind);
+			if (!kind) return { ok: false, error: 'Invalid kind' };
+
+			let oldSafe = sanitizeFilename(req.args.old_name);
+			if (!oldSafe || oldSafe != req.args.old_name)
+				return { ok: false, error: 'Invalid original file name' };
+
+			let dir = ASSETS_BASE + '/' + kind;
+			let src = dir + '/' + oldSafe;
+			let srcStat = stat(src);
+			if (!srcStat || srcStat.type != 'file')
+				return { ok: false, error: 'File not found' };
+
+			let built = buildRenamedFilename(oldSafe, req.args.new_name);
+			if (!built.ok)
+				return built;
+
+			let newSafe = built.name;
+			if (newSafe == oldSafe)
+				return { ok: true, name: oldSafe, unchanged: true, yaml_updated: 0 };
+
+			let dst = dir + '/' + newSafe;
+			if (stat(dst))
+				return { ok: false, error: 'A file with this name already exists' };
+
+			if (!rename(src, dst))
+				return { ok: false, error: 'Failed to rename file' };
+			chmod(dst, 0o644);
+
+			if (kind == 'bg') {
+				let c = uci.cursor();
+				c.load('homepage');
+				if (c.get('homepage', 'main', 'bg_upload') == oldSafe) {
+					c.set('homepage', 'main', 'bg_upload', newSafe);
+					c.commit('homepage');
+				}
+			} else if (kind == 'icons') {
+				let c = uci.cursor();
+				c.load('homepage');
+				if (c.get('homepage', 'main', 'favicon_upload') == oldSafe) {
+					c.set('homepage', 'main', 'favicon_upload', newSafe);
+					c.commit('homepage');
+				}
+			}
+
+			let yamlUpdated = 0;
+			let yamlError = null;
+			if (kind == 'icons' && req.args.update_yaml) {
+				let yamlRaw = readfile(CONFIG_PATH);
+				if (yamlRaw != null && length(yamlRaw) > 0) {
+					let res = replaceYamlIconRefs(yamlRaw, oldSafe, newSafe);
+					if (res.count > 0) {
+						let tmp = CONFIG_PATH + '.tmp';
+						if (writefile(tmp, res.content) != null) {
+							chmod(tmp, 0o644);
+							if (rename(tmp, CONFIG_PATH)) {
+								chmod(CONFIG_PATH, 0o644);
+								yamlUpdated = res.count;
+							} else {
+								unlink(tmp);
+								yamlError = 'Failed to update config.yaml';
+							}
+						} else {
+							yamlError = 'Failed to update config.yaml';
+						}
+					}
+				}
+			}
+
+			system(['/usr/libexec/homepage-sync.uc', 'sync']);
+			let dstStat = stat(dst);
+			let result = {
+				ok: true,
+				name: newSafe,
+				yaml_updated: yamlUpdated,
+				url: '/luci-static/resources/homepage/assets/' + kind + '/' + newSafe + '?v=' + (dstStat ? dstStat.mtime : 0)
+			};
+			if (yamlError) result.yaml_error = yamlError;
+			return result;
 		}
 	},
 

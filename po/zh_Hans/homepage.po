@@ -3,11 +3,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: zh_Hans\n"
 
-msgid "-- Select --"
-msgstr "-- 请选择 --"
-
 msgid "%s columns"
 msgstr "%s 列"
+
+msgid "-- Select --"
+msgstr "-- 请选择 --"
 
 msgid "0-100, lower values darken the overlay for better text contrast (default 65)."
 msgstr "0–100，数值越低遮罩越暗（文字更清晰），默认 65。"
@@ -21,6 +21,12 @@ msgstr "0–24，0 为不模糊。"
 msgid "10-150, default 65."
 msgstr "10–150，默认 65。"
 
+msgid "A file with this name already exists"
+msgstr "已存在同名文件"
+
+msgid "A file with this name already exists and will be overwritten."
+msgstr "已存在同名文件，上传后将覆盖原文件。"
+
 msgid "Active"
 msgstr "使用中"
 
@@ -29,6 +35,9 @@ msgstr "允许导航页从 cdn.jsdelivr.net 拉取简写图标（如 openwrt、s
 
 msgid "Alphanumeric characters, hyphens, and underscores only (e.g. \"home\" serves at http://<router-ip>/home/)."
 msgstr "仅支持字母、数字、连字符和下划线（例如 home 对应 http://<路由IP>/home/）。"
+
+msgid "Also update /icons/%s references in config.yaml"
+msgstr "同时更新 config.yaml 中的 /icons/%s 引用"
 
 msgid "Any direct https:// image URL or random wallpaper endpoint."
 msgstr "支持任意 https:// 图片地址或随机壁纸 API。"
@@ -86,6 +95,9 @@ msgstr "导航页浏览器标签图标，默认使用内置离线 SVG 图标。"
 
 msgid "Built-in Default"
 msgstr "内置默认图标"
+
+msgid "Cancel"
+msgstr "取消"
 
 msgid "Configuration"
 msgstr "配置选项"
@@ -189,6 +201,21 @@ msgstr "立即拉取今日 Bing 壁纸"
 msgid "Fetch failed"
 msgstr "拉取失败"
 
+msgid "File extension must remain .%s"
+msgstr "文件扩展名必须保持为 .%s"
+
+msgid "File name"
+msgstr "文件名"
+
+msgid "File name cannot be empty"
+msgstr "文件名不能为空"
+
+msgid "File name must not contain path separators"
+msgstr "文件名不能包含路径分隔符"
+
+msgid "File name must not exceed 96 characters"
+msgstr "文件名不能超过 96 个字符"
+
 msgid "File size must not exceed 5 MB"
 msgstr "文件大小不能超过 5 MB"
 
@@ -215,6 +242,9 @@ msgstr "图片不能超过 5 MB（建议压缩到 500 KB 以内节省路由闪�
 
 msgid "Import failed"
 msgstr "导入失败"
+
+msgid "Invalid file name"
+msgstr "文件名无效"
 
 msgid "Light"
 msgstr "浅色"
@@ -288,6 +318,30 @@ msgstr "重新加载"
 msgid "Reloaded configuration from router."
 msgstr "已从路由器重新加载配置。"
 
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Rename Icon"
+msgstr "重命名图标"
+
+msgid "Rename Wallpaper"
+msgstr "重命名壁纸"
+
+msgid "Rename failed"
+msgstr "重命名失败"
+
+msgid "Rename failed: %s"
+msgstr "重命名失败：%s"
+
+msgid "Renamed to %s"
+msgstr "已重命名为 %s"
+
+msgid "Renamed to %s (updated %d YAML reference(s))"
+msgstr "已重命名为 %s（同步更新了 %d 处 YAML 引用）"
+
+msgid "Renamed to %s, but failed to update config.yaml"
+msgstr "已重命名为 %s，但更新 config.yaml 失败"
+
 msgid "Replace editor content with the sample template? (Disk file is not modified until you save.)"
 msgstr "将用示例模板替换当前编辑器内容（保存前不会覆盖磁盘文件），继续？"
 
@@ -348,6 +402,9 @@ msgstr "子路径模式直接复用主 uHTTPd，零额外常驻进程；独立�
 msgid "TCP port for the dedicated uHTTPd instance (1024-65535). Avoid conflicts with LuCI or other services."
 msgstr "独立 uHTTPd 监听端口（1024–65535），避免与 LuCI 或其他服务冲突。"
 
+msgid "Target file: %s"
+msgstr "保存为：%s"
+
 msgid "Today's Bing Wallpaper"
 msgstr "今日 Bing 壁纸"
 
@@ -357,23 +414,35 @@ msgstr "今日壁纸已缓存"
 msgid "Type to filter services and bookmarks live, or press Enter to search the web. Press \"/\" to focus and \"Esc\" to clear."
 msgstr "输入关键词实时过滤服务/书签，按回车使用搜索引擎搜索。快捷键 / 聚焦，Esc 清空。"
 
-msgid "URL:"
-msgstr "访问地址："
-
 msgid "URL must start with https://, http://, /, or data:image/"
 msgstr "地址必须以 https://、http://、/ 或 data:image/ 开头"
+
+msgid "URL:"
+msgstr "访问地址："
 
 msgid "Unknown error"
 msgstr "未知错误"
 
+msgid "Unsupported file format (%s)"
+msgstr "不支持的文件格式（%s）"
+
+msgid "Upload"
+msgstr "上传"
+
 msgid "Upload & Activate Wallpaper"
 msgstr "上传壁纸并启用"
+
+msgid "Upload Icon"
+msgstr "上传图标"
 
 msgid "Upload Icon (SVG/PNG/ICO)"
 msgstr "上传图标 (SVG/PNG/ICO)"
 
 msgid "Upload Image"
 msgstr "选择图片上传"
+
+msgid "Upload Wallpaper"
+msgstr "上传壁纸"
 
 msgid "Upload below or manage all wallpapers and icons on the \"Wallpapers & Icons\" tab."
 msgstr "可在此直接上传，或在「壁纸与图标」标签页管理所有壁纸和图标。"
@@ -417,6 +486,9 @@ msgstr "使用 %s 作为查询词占位符，例如 https://kagi.com/search?q=%s
 msgid "Use Bing Background"
 msgstr "切换为 Bing 背景"
 
+msgid "Use only letters, numbers, dots, hyphens, and underscores"
+msgstr "仅支持字母、数字、点、短横线和下划线"
+
 msgid "Used when a group sets \"style: row\" in YAML without specifying \"columns\"."
 msgstr "当 YAML 中 layout 指定 style: row 且未写 columns 时使用。"
 
@@ -434,6 +506,9 @@ msgstr "YAML 配置"
 
 msgid "YAML Configuration"
 msgstr "YAML 导航配置"
+
+msgid "YAML reference: %s"
+msgstr "YAML 引用：%s"
 
 msgid "YAML syntax error detected:\n%s\n\nSave anyway?"
 msgstr "当前 YAML 存在语法错误：\n%s\n\n仍要强制保存吗？"

@@ -14,7 +14,7 @@
 				"/tmp/homepage_upload.tmp": [ "read", "write" ]
 			},
 			"ubus": {
-				"luci.homepage": [ "save_yaml", "import_upload", "delete_asset", "refresh_bing", "apply" ]
+				"luci.homepage": [ "save_yaml", "import_upload", "rename_asset", "delete_asset", "refresh_bing", "apply" ]
 			}
 		}
 	}

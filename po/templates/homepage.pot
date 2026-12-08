@@ -1,10 +1,10 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\n"
 
-msgid "-- Select --"
+msgid "%s columns"
 msgstr ""
 
-msgid "%s columns"
+msgid "-- Select --"
 msgstr ""
 
 msgid "0-100, lower values darken the overlay for better text contrast (default 65)."
@@ -19,6 +19,12 @@ msgstr ""
 msgid "10-150, default 65."
 msgstr ""
 
+msgid "A file with this name already exists"
+msgstr ""
+
+msgid "A file with this name already exists and will be overwritten."
+msgstr ""
+
 msgid "Active"
 msgstr ""
 
@@ -26,6 +32,9 @@ msgid "Allow the dashboard page to fetch shorthand icons (such as \"openwrt\" or
 msgstr ""
 
 msgid "Alphanumeric characters, hyphens, and underscores only (e.g. \"home\" serves at http://<router-ip>/home/)."
+msgstr ""
+
+msgid "Also update /icons/%s references in config.yaml"
 msgstr ""
 
 msgid "Any direct https:// image URL or random wallpaper endpoint."
@@ -83,6 +92,9 @@ msgid "Browser tab icon for the dashboard. Uses the built-in offline SVG icon by
 msgstr ""
 
 msgid "Built-in Default"
+msgstr ""
+
+msgid "Cancel"
 msgstr ""
 
 msgid "Configuration"
@@ -187,6 +199,21 @@ msgstr ""
 msgid "Fetch failed"
 msgstr ""
 
+msgid "File extension must remain .%s"
+msgstr ""
+
+msgid "File name"
+msgstr ""
+
+msgid "File name cannot be empty"
+msgstr ""
+
+msgid "File name must not contain path separators"
+msgstr ""
+
+msgid "File name must not exceed 96 characters"
+msgstr ""
+
 msgid "File size must not exceed 5 MB"
 msgstr ""
 
@@ -212,6 +239,9 @@ msgid "Image must be 5 MB or smaller (under 500 KB is recommended to save router
 msgstr ""
 
 msgid "Import failed"
+msgstr ""
+
+msgid "Invalid file name"
 msgstr ""
 
 msgid "Light"
@@ -286,6 +316,30 @@ msgstr ""
 msgid "Reloaded configuration from router."
 msgstr ""
 
+msgid "Rename"
+msgstr ""
+
+msgid "Rename Icon"
+msgstr ""
+
+msgid "Rename Wallpaper"
+msgstr ""
+
+msgid "Rename failed"
+msgstr ""
+
+msgid "Rename failed: %s"
+msgstr ""
+
+msgid "Renamed to %s"
+msgstr ""
+
+msgid "Renamed to %s (updated %d YAML reference(s))"
+msgstr ""
+
+msgid "Renamed to %s, but failed to update config.yaml"
+msgstr ""
+
 msgid "Replace editor content with the sample template? (Disk file is not modified until you save.)"
 msgstr ""
 
@@ -346,6 +400,9 @@ msgstr ""
 msgid "TCP port for the dedicated uHTTPd instance (1024-65535). Avoid conflicts with LuCI or other services."
 msgstr ""
 
+msgid "Target file: %s"
+msgstr ""
+
 msgid "Today's Bing Wallpaper"
 msgstr ""
 
@@ -355,22 +412,34 @@ msgstr ""
 msgid "Type to filter services and bookmarks live, or press Enter to search the web. Press \"/\" to focus and \"Esc\" to clear."
 msgstr ""
 
-msgid "URL:"
+msgid "URL must start with https://, http://, /, or data:image/"
 msgstr ""
 
-msgid "URL must start with https://, http://, /, or data:image/"
+msgid "URL:"
 msgstr ""
 
 msgid "Unknown error"
 msgstr ""
 
+msgid "Unsupported file format (%s)"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
 msgid "Upload & Activate Wallpaper"
+msgstr ""
+
+msgid "Upload Icon"
 msgstr ""
 
 msgid "Upload Icon (SVG/PNG/ICO)"
 msgstr ""
 
 msgid "Upload Image"
+msgstr ""
+
+msgid "Upload Wallpaper"
 msgstr ""
 
 msgid "Upload below or manage all wallpapers and icons on the \"Wallpapers & Icons\" tab."
@@ -415,6 +484,9 @@ msgstr ""
 msgid "Use Bing Background"
 msgstr ""
 
+msgid "Use only letters, numbers, dots, hyphens, and underscores"
+msgstr ""
+
 msgid "Used when a group sets \"style: row\" in YAML without specifying \"columns\"."
 msgstr ""
 
@@ -431,6 +503,9 @@ msgid "YAML Config"
 msgstr ""
 
 msgid "YAML Configuration"
+msgstr ""
+
+msgid "YAML reference: %s"
 msgstr ""
 
 msgid "YAML syntax error detected:\n%s\n\nSave anyway?"
