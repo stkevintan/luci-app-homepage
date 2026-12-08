@@ -272,7 +272,196 @@ function runAppWithSettings(settings) {
 	const edFallbackPrefers = await runEditorView({ darkAttr: null, bodyBg: 'rgba(0, 0, 0, 0)', prefersDark: true, withMonaco: false });
 	assert.strictEqual(edFallbackPrefers.hostBox.style.background, '#161b22', 'transparent body + dark prefers-color-scheme must use dark surface');
 
-	console.log(`All defaults, favicon, editor & i18n checks passed (${pot.size} strings verified).`);
+	// 6. Verify asset rename & upload custom filename helpers, modal wiring, ucode helpers, and ACL
+	const aclJson = JSON.parse(
+		fs.readFileSync(path.join(ROOT, 'root', 'usr', 'share', 'rpcd', 'acl.d', 'luci-app-homepage.json'), 'utf8')
+	);
+	assert.ok(
+		aclJson['luci-app-homepage'].write.ubus['luci.homepage'].includes('rename_asset'),
+		'rpcd ACL must grant write access to luci.homepage.rename_asset'
+	);
+
+	const assetsSrc = fs.readFileSync(
+		path.join(ROOT, 'htdocs', 'luci-static', 'resources', 'view', 'homepage', 'assets.js'),
+		'utf8'
+	);
+
+	function makeModalTestEl(tag, attrs, children) {
+		const listeners = {};
+		const el = {
+			tag,
+			style: {},
+			children: [],
+			value: (attrs && attrs.value !== undefined) ? String(attrs.value) : '',
+			checked: Boolean(attrs && 'checked' in attrs),
+			disabled: Boolean(attrs && 'disabled' in attrs),
+			textContent: '',
+			appendChild(c) { this.children.push(c); return c; },
+			addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
+			dispatch(ev, payload) { (listeners[ev] || []).forEach((fn) => fn(payload || {})); },
+			focus() {},
+			select() {}
+		};
+		if (attrs) {
+			for (const [k, v] of Object.entries(attrs)) {
+				if (k === 'click') el.addEventListener('click', v);
+				else if (k === 'style') el.style.cssText = v;
+				else if (k !== 'checked' && k !== 'disabled' && k !== 'value') el[k] = v;
+			}
+		}
+		if (typeof children === 'string' || children instanceof String) el.textContent = String(children);
+		else if (Array.isArray(children)) children.forEach((c) => { if (c !== undefined && c !== '') el.children.push(c); });
+		else if (children && typeof children === 'object') el.children.push(children);
+		return el;
+	}
+
+	function findNodes(node, pred, out = []) {
+		if (!node || typeof node !== 'object') return out;
+		if (pred(node)) out.push(node);
+		if (Array.isArray(node.children)) node.children.forEach((c) => findNodes(c, pred, out));
+		return out;
+	}
+
+	let assetsViewDef = null;
+	let lastModal = null;
+	let modalHidden = 0;
+	let reloaded = 0;
+	const renameCalls = [];
+	const assetsSandbox = {
+		_: (s) => Object.assign(new String(s), { format: (...a) => a.reduce((acc, v) => acc.replace(/%[sd]/, v), s) }),
+		E: makeModalTestEl,
+		L: { env: { cgi_base: '/cgi-bin' } },
+		view: { extend(def) { assetsViewDef = def; return def; } },
+		rpc: {
+			declare(spec) {
+				if (spec.method === 'rename_asset') {
+					return (kind, oldName, newName, updateYaml) => {
+						renameCalls.push({ kind, oldName, newName, updateYaml });
+						return Promise.resolve({ ok: true, name: newName, yaml_updated: 2 });
+					};
+				}
+				return () => Promise.resolve({ ok: true });
+			},
+			getSessionID: () => 'sid'
+		},
+		ui: {
+			showModal(title, body) { lastModal = { title, body: { children: body } }; },
+			hideModal() { modalHidden++; },
+			addNotification() {}
+		},
+		uci: { load: () => Promise.resolve(), set() {}, save: () => Promise.resolve(), apply: () => Promise.resolve() },
+		request: { post: () => Promise.resolve({ ok: true }) },
+		window: {
+			location: { reload() { reloaded++; } },
+			setTimeout: (fn) => { fn(); return 0; },
+			confirm: () => true
+		},
+		URL: { createObjectURL: () => 'blob:mock', revokeObjectURL() {} },
+		Promise
+	};
+	const assetsExports = vm.runInNewContext(
+		'(function(){\n' + assetsSrc.replace(/\breturn\s+view\.extend\(/, 'view.extend(') + '\nreturn { splitFilename, suggestAssetStem, validateAssetStem };\n})();',
+		assetsSandbox
+	);
+	assert.strictEqual(assetsExports.suggestAssetStem('icon (0).png', 'icons'), 'icon_0');
+	assert.strictEqual(assetsExports.suggestAssetStem('中文图标.png', 'icons'), 'icon');
+	assert.strictEqual(assetsExports.suggestAssetStem('壁纸.jpg', 'bg'), 'wallpaper');
+	assert.deepStrictEqual({ ...assetsExports.validateAssetStem('qbittorrent', 'png') }, { ok: true, stem: 'qbittorrent', name: 'qbittorrent.png' });
+	assert.deepStrictEqual({ ...assetsExports.validateAssetStem('qbittorrent.PNG', 'png') }, { ok: true, stem: 'qbittorrent', name: 'qbittorrent.png' });
+	assert.deepStrictEqual({ ...assetsExports.validateAssetStem('app.v2', 'png') }, { ok: true, stem: 'app.v2', name: 'app.v2.png' });
+	assert.strictEqual(assetsExports.validateAssetStem('bad.svg', 'png').ok, false, 'mismatched extension must fail');
+	assert.strictEqual(assetsExports.validateAssetStem('../etc', 'png').ok, false, 'path separator must fail');
+	assert.strictEqual(assetsExports.validateAssetStem('a..b', 'png').ok, false, 'double dots must fail');
+	assert.strictEqual(assetsExports.validateAssetStem('我的图标', 'png').ok, false, 'non-ASCII must fail');
+
+	// Verify Rename button opens modal, validates duplicates, and submits rename_asset with update_yaml=true
+	const assetsRoot = assetsViewDef.render([
+		{ bg_mode: 'color', favicon_mode: 'default', bing: {} },
+		{ files: [{ name: 'bg1.jpg', size: 1024, url: '/bg1.jpg' }] },
+		{
+			files: [
+				{ name: 'bilibili.svg', size: 1400, url: '/b.svg' },
+				{ name: 'icon__0_.png', size: 45500, url: '/i.png' }
+			]
+		}
+	]);
+	const renameButtons = findNodes(assetsRoot, (n) => n.tag === 'button' && n.textContent === 'Rename');
+	assert.strictEqual(renameButtons.length, 3, 'every wallpaper and icon card must have a Rename button');
+	renameButtons[2].dispatch('click');
+	assert.strictEqual(String(lastModal.title), 'Rename Icon');
+	const modalInput = findNodes(lastModal.body, (n) => n.tag === 'input' && n.type === 'text')[0];
+	const modalSubmit = findNodes(lastModal.body, (n) => n.tag === 'button' && n.textContent === 'Rename')[0];
+	assert.strictEqual(modalInput.value, 'icon__0_');
+	// Duplicate filename in same folder must be rejected client-side
+	modalInput.value = 'bilibili.svg';
+	modalInput.dispatch('input');
+	assert.strictEqual(modalSubmit.disabled, true, 'mismatched extension must disable submit');
+	// Rename to clean name and submit
+	modalInput.value = 'qbittorrent';
+	modalInput.dispatch('input');
+	assert.strictEqual(modalSubmit.disabled, false);
+	modalSubmit.dispatch('click');
+	await new Promise((r) => setImmediate(() => setImmediate(r)));
+	assert.deepStrictEqual(renameCalls, [{ kind: 'icons', oldName: 'icon__0_.png', newName: 'qbittorrent.png', updateYaml: true }]);
+	assert.strictEqual(modalHidden, 1);
+	assert.strictEqual(reloaded, 1);
+
+	// Verify homepage.uc pure helpers (buildRenamedFilename & replaceYamlIconRefs) with ucode stdlib shims
+	const ucSrc = fs.readFileSync(path.join(ROOT, 'root', 'usr', 'share', 'rpcd', 'ucode', 'homepage.uc'), 'utf8');
+	const ucHelperBody = ucSrc
+		.replace(/^[\s\S]*?(const ALLOWED_EXTS =)/, '$1')
+		.replace(/\nconst methods =[\s\S]*$/, '');
+	const ucHelpers = vm.runInNewContext(
+		'(function(){\n' + ucHelperBody + '\nreturn { buildRenamedFilename, replaceYamlIconRefs };\n})();',
+		{
+			trim: (s) => String(s).trim(),
+			split: (s, sep) => String(s).split(sep),
+			replace: (s, re, rep) => String(s).replace(re, rep),
+			length: (x) => x.length,
+			rindex: (s, ch) => String(s).lastIndexOf(ch),
+			index: (s, ch) => String(s).indexOf(ch),
+			lc: (s) => String(s).toLowerCase(),
+			substr: (s, start, len) => len === undefined ? String(s).slice(start) : String(s).slice(start, start + len),
+			type: (x) => typeof x,
+			match: (s, re) => String(s).match(re),
+			stat: () => null,
+			mkdir: () => {},
+			chmod: () => {},
+			readfile: () => null,
+			json: JSON.parse
+		}
+	);
+	assert.deepStrictEqual({ ...ucHelpers.buildRenamedFilename('icon__0_.png', 'qbittorrent') }, { ok: true, name: 'qbittorrent.png' });
+	assert.deepStrictEqual({ ...ucHelpers.buildRenamedFilename('icon__0_.png', 'qbittorrent.PNG') }, { ok: true, name: 'qbittorrent.png' });
+	assert.strictEqual(ucHelpers.buildRenamedFilename('icon__0_.png', 'qbittorrent.svg').ok, false);
+	assert.strictEqual(ucHelpers.buildRenamedFilename('icon__0_.png', '../x.png').ok, false);
+
+	const yamlSample = [
+		'services:',
+		'  - Media:',
+		'      - qBit:',
+		'          icon: /icons/icon__0_.png',
+		'      - Quoted:',
+		'          icon: "/icons/icon__0_.png"',
+		'      - PrefixTrap:',
+		'          icon: /icons/icon__0_.png.bak',
+		'      - UrlTrap:',
+		'          icon: https://example.com/icons/icon__0_.png',
+		'      - Inline: { icon: /icons/icon__0_.png, href: http://a }',
+		'      - FlowList: [/icons/icon__0_.png,/icons/other.png,/icons/icon__0_.png]',
+		'      - CompactMap: {icon:/icons/icon__0_.png}'
+	].join('\n');
+	const yamlRes = ucHelpers.replaceYamlIconRefs(yamlSample, 'icon__0_.png', 'qbittorrent.png');
+	assert.strictEqual(yamlRes.count, 6, 'must replace only exact /icons/<old> YAML references');
+	assert.ok(yamlRes.content.includes('icon: /icons/qbittorrent.png'));
+	assert.ok(yamlRes.content.includes('icon: "/icons/qbittorrent.png"'));
+	assert.ok(yamlRes.content.includes('{ icon: /icons/qbittorrent.png, href: http://a }'));
+	assert.ok(yamlRes.content.includes('FlowList: [/icons/qbittorrent.png,/icons/other.png,/icons/qbittorrent.png]'));
+	assert.ok(yamlRes.content.includes('CompactMap: {icon:/icons/qbittorrent.png}'));
+	assert.ok(yamlRes.content.includes('icon: /icons/icon__0_.png.bak'), 'must not touch longer filename sharing prefix');
+	assert.ok(yamlRes.content.includes('https://example.com/icons/icon__0_.png'), 'must not touch full URLs');
+
+	console.log(`All defaults, favicon, editor, asset-rename & i18n checks passed (${pot.size} strings verified).`);
 })().catch((err) => {
 	console.error(err);
 	process.exit(1);
