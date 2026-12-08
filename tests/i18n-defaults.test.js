@@ -447,13 +447,17 @@ function runAppWithSettings(settings) {
 		'          icon: /icons/icon__0_.png.bak',
 		'      - UrlTrap:',
 		'          icon: https://example.com/icons/icon__0_.png',
-		'      - Inline: { icon: /icons/icon__0_.png, href: http://a }'
+		'      - Inline: { icon: /icons/icon__0_.png, href: http://a }',
+		'      - FlowList: [/icons/icon__0_.png,/icons/other.png,/icons/icon__0_.png]',
+		'      - CompactMap: {icon:/icons/icon__0_.png}'
 	].join('\n');
 	const yamlRes = ucHelpers.replaceYamlIconRefs(yamlSample, 'icon__0_.png', 'qbittorrent.png');
-	assert.strictEqual(yamlRes.count, 3, 'must replace only exact /icons/<old> YAML references');
+	assert.strictEqual(yamlRes.count, 6, 'must replace only exact /icons/<old> YAML references');
 	assert.ok(yamlRes.content.includes('icon: /icons/qbittorrent.png'));
 	assert.ok(yamlRes.content.includes('icon: "/icons/qbittorrent.png"'));
 	assert.ok(yamlRes.content.includes('{ icon: /icons/qbittorrent.png, href: http://a }'));
+	assert.ok(yamlRes.content.includes('FlowList: [/icons/qbittorrent.png,/icons/other.png,/icons/qbittorrent.png]'));
+	assert.ok(yamlRes.content.includes('CompactMap: {icon:/icons/qbittorrent.png}'));
 	assert.ok(yamlRes.content.includes('icon: /icons/icon__0_.png.bak'), 'must not touch longer filename sharing prefix');
 	assert.ok(yamlRes.content.includes('https://example.com/icons/icon__0_.png'), 'must not touch full URLs');
 

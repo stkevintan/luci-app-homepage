@@ -113,7 +113,7 @@ function replaceYamlIconRefs(content, oldName, newName) {
 		let next = length(right) > 0
 			? substr(right, 0, 1)
 			: (i + 1 == lastIdx ? '' : '/');
-		let prevOk = (prev == '' || index(" \t\r\n'\":", prev) >= 0);
+		let prevOk = (prev == '' || index(" \t\r\n'\":[{,", prev) >= 0);
 		let nextOk = (next == '' || index(" \t\r\n'\",}]#?", next) >= 0);
 		if (prevOk && nextOk) {
 			out += replacement + right;
